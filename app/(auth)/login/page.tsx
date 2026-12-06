@@ -1,10 +1,14 @@
 import Image from "next/image";
 import { redirect } from "next/navigation";
-import { Box, Group, Paper, PasswordInput, Stack, Text, TextInput, ThemeIcon, Title } from "@mantine/core";
+import { Card } from "@astryxdesign/core/Card";
+import { Heading } from "@astryxdesign/core/Heading";
+import { Text } from "@astryxdesign/core/Text";
+import { VStack } from "@astryxdesign/core/VStack";
 import { IconChartBar, IconFileSpreadsheet, IconMail } from "@tabler/icons-react";
-import SubmitButton from "@/components/SubmitButton";
 import { getUser } from "@/lib/auth";
 import { serverClient } from "@/lib/supabase";
+import LoginForm from "./LoginForm";
+import s from "./login.module.css";
 
 const safe = (n?: string) => (n && n.startsWith("/") && !n.startsWith("//") && !n.includes("\\") ? n : "/");
 
@@ -30,50 +34,43 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
   const { next } = await searchParams;
   if (await getUser()) redirect(safe(next));
   return (
-    <Box mih="100dvh" style={{ display: "flex" }}>
-      <Box visibleFrom="md" w="46%" p={56} c="white" style={{ position: "relative", overflow: "hidden", display: "flex", flexDirection: "column", justifyContent: "space-between", background: "linear-gradient(145deg, #006d68 0%, #00403d 100%)" }}>
-        <span aria-hidden style={{ position: "absolute", width: 420, height: 420, borderRadius: "50%", top: -140, right: -120, background: "rgb(255 255 255 / 0.07)" }} />
-        <span aria-hidden style={{ position: "absolute", width: 300, height: 300, borderRadius: "50%", bottom: -100, left: -80, background: "rgb(255 255 255 / 0.06)" }} />
-        <Image src="/logo.png" alt="Love Boo" width={118} height={37} priority style={{ filter: "brightness(0) invert(1)", position: "relative" }} />
-        <Stack gap="xl" style={{ position: "relative" }}>
+    <div className={s.page}>
+      <aside className={s.hero}>
+        <span aria-hidden className={s.heroDot1} />
+        <span aria-hidden className={s.heroDot2} />
+        <Image src="/logo.png" alt="Love Boo" width={118} height={37} priority className={s.logoWhite} />
+        <div className={s.heroInner}>
           <div>
-            <Title order={1} fz={34} lh={1.2} c="white">Love Boo operations,<br />in one place.</Title>
-            <Text c="rgb(255 255 255 / 0.75)" mt="sm" maw={420}>Sign in to see how the store is doing and manage the team’s access.</Text>
+            <h1 className={s.heroTitle}>Love Boo operations,<br />in one place.</h1>
+            <p className={s.heroLead}>Sign in to see how the store is doing and manage the team’s access.</p>
           </div>
-          <Stack gap="md">
+          <div className={s.points}>
             {POINTS.map(({ icon: Icon, title, text }) => (
-              <Group key={title} gap="md" wrap="nowrap" align="flex-start">
-                <ThemeIcon size={36} radius="md" variant="white" color="brand" style={{ background: "rgb(255 255 255 / 0.14)", color: "#fff" }}><Icon size={18} /></ThemeIcon>
-                <div><Text fw={600} c="white" size="sm">{title}</Text><Text size="sm" c="rgb(255 255 255 / 0.7)">{text}</Text></div>
-              </Group>
-            ))}
-          </Stack>
-        </Stack>
-        <Text size="xs" c="rgb(255 255 255 / 0.55)" style={{ position: "relative" }}>© Love Boo</Text>
-      </Box>
-
-      <Box style={{ flex: 1, display: "grid", placeItems: "center" }} p="md">
-        <Stack gap="lg" w="100%" maw={400} className="page-in">
-          <Stack gap={6} align="center" hiddenFrom="md"><Image src="/logo.png" alt="Love Boo" width={112} height={35} priority /></Stack>
-          <Paper withBorder shadow="sm" p={{ base: "lg", sm: "xl" }}>
-            <Stack gap="lg">
-              <div>
-                <Title order={2} size="h3">Welcome back</Title>
-                <Text c="dimmed" size="sm">Sign in to the ops portal.</Text>
+              <div key={title} className={s.point}>
+                <span className={s.pointIcon}><Icon size={18} /></span>
+                <div><div className={s.pointTitle}>{title}</div><div className={s.pointText}>{text}</div></div>
               </div>
-              <form action={signIn}>
-                <input type="hidden" name="next" value={next ?? ""} />
-                <Stack gap="sm">
-                  <TextInput name="email" type="email" label="Email" required autoComplete="username" autoFocus size="md" />
-                  <PasswordInput name="password" label="Password" required autoComplete="current-password" size="md" />
-                  <SubmitButton fullWidth size="md" mt="xs">Sign in</SubmitButton>
-                </Stack>
-              </form>
-            </Stack>
-          </Paper>
-          <Text size="xs" c="dimmed" ta="center">Trouble signing in? Ask an admin to reset your password.</Text>
-        </Stack>
-      </Box>
-    </Box>
+            ))}
+          </div>
+        </div>
+        <span className={s.copy}>© Love Boo</span>
+      </aside>
+
+      <main className={s.formSide}>
+        <div className={`${s.formWrap} page-in`}>
+          <div className={s.mobileLogo}><Image src="/logo.png" alt="Love Boo" width={112} height={35} priority /></div>
+          <Card padding={6} elevation="low">
+            <VStack gap={5}>
+              <VStack gap={1}>
+                <Heading level={2}>Welcome back</Heading>
+                <Text color="secondary" size="sm">Sign in to the ops portal.</Text>
+              </VStack>
+              <LoginForm action={signIn} next={next ?? ""} />
+            </VStack>
+          </Card>
+          <Text color="secondary" size="xsm" justify="center" display="block">Trouble signing in? Ask an admin to reset your password.</Text>
+        </div>
+      </main>
+    </div>
   );
 }

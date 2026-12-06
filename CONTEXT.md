@@ -2,7 +2,7 @@
 
 > **Keep this file current.** After any change to logic, data model, files or infra, update the relevant section, the "Status" table and the "Last updated" line. Read this first instead of re-reading every file.
 
-Last updated: 2026-10-19 (code at commit `9f5ef2b` and later, `main`)
+Last updated: 2026-12-06 (branch `astryx-ui`, not merged; `main` is unchanged and still Mantine-only)
 
 ## 1. What this is
 Internal portal for **loveboo.com** at **ops.loveboo.com**. One module today: **Reports**, containing one report, **Daily Sales**: pick a date, see that day's orders, units, total sales and discounts, and email it on the spot. A scheduled job also stores yesterday's report and emails it to the recipients each day.
@@ -27,6 +27,7 @@ Internal portal for **loveboo.com** at **ops.loveboo.com**. One module today: **
 | Automatic daily email | **Not reliable until the scheduler is fixed** (send time is 09:30 in the DB). Emails have mostly gone out via Send email now. |
 | Inventory module | Plan only (`docs/INVENTORY-MODULE-PLAN.md`). Not built. |
 | Registration (Expo) guest email | **Live.** Webhook `/api/webhooks/registration` + `lib/registration-email.ts`; migrations 009/010 run. Events screen shows signups. See the change log for the gift / QR-code email rules. |
+| **UI migration to Astryx** (Meta's design system) | **In progress on branch `astryx-ui`.** Foundation + Sign-in page done; every other screen is still Mantine. Plan and rules: §17. |
 | Marketing module (calendar of campaigns and deliverables) | **Phase 1 built, switched off until set up.** Run `migrations/011_marketing.sql` once, then tick **Marketing** (view) / **Marketing: can edit** per person in Users. Plan + ticked progress list: `docs/MARKETING-MODULE-PLAN.md`. Reminders and the Monday digest are a later step. |
 
 ## 3. Files
@@ -153,3 +154,13 @@ Run: `npm install`, `npm run dev`, `npm test`, `npm run build`. SQL changes are 
 - 2026-10-27 — Fixed the Marketing Guide page crashing ("We couldn't load this page"): it used Mantine's dotted parts (`List.Item`, `Table.Td`) in a server page, which don't exist there. Use the named exports (`ListItem`, `TableTd`) in server files; `tests/server-pages.test.ts` now fails if a server file uses a dotted part. Guide rewritten for the whole team (start-here by role, portal basics, view cheat-sheet, FAQ).
 - 2026-10-27 — Email programme (Sun + Thu promo emails) proposed as part of Marketing; plan and tick-list in `docs/MARKETING-MODULE-PLAN.md` section 6. Not started.
 - 2026-10-27 — Marketing **email plan** built: every Sunday/Thursday send on its date with a theme, products to push and copy; Products table; emails on the calendar and in What's on. Needs `migrations/012_marketing_emails.sql` run once. Replaces the earlier "proposed" note.
+- 2026-12-06 — Branch `astryx-ui`: Astryx installed beside Mantine; stock neutral theme; Sign-in page migrated. See §17.
+
+## 17. Astryx UI migration (branch `astryx-ui`)
+Goal: Astryx's default components and default theme, replacing Mantine screen by screen. Astryx = `@astryxdesign/core` (+ `theme-neutral`, `@stylexjs/stylex`, dev `@astryxdesign/cli`), version 0.7.19, beta. No build plugin: it ships pre-built CSS.
+- **Theme (decision 2026-12-06): stock Astryx `neutral`, no custom colours or fonts.** Wired in `app/providers.tsx` (`neutralTheme` from `@astryxdesign/theme-neutral/built`) and the CSS imports in `app/layout.tsx` (neutral fonts.css, core reset.css, astryx.css, neutral theme.css). Fonts are Figtree, self-hosted by the theme package. Do not add Love Boo colour overrides unless asked; the brand teal now only survives in unmigrated Mantine screens and the logo.
+- **Coexistence:** both libraries load in `app/layout.tsx`. Astryx CSS is in low-priority `@layer`s, Mantine's is unlayered, so Mantine screens look unchanged. `app/globals.css` (glass styling, `body` background) is still Mantine-era; clean it up when the last Mantine screen is gone.
+- **API differences to remember:** Astryx `Button` needs `label` and uses `variant="primary"`, `isLoading`; fields are controlled (`value` + `onChange(value)`, `htmlName` for form posts, `isRequired`); layout uses `VStack`/`HStack` with `gap` steps. Look things up with `npm run astryx -- component <Name>` and `-- docs <topic>`. `AGENTS.md` holds the generated Astryx guide.
+- **Done:** `app/(auth)/login/` (page, `LoginForm.tsx`, `login.module.css`).
+- **Still Mantine:** AppFrame/shell, Home, Reports, Events, Marketing (calendar is the riskiest), Admin, toasts (`FlashToast`), `SubmitButton`, `ui.tsx`. Order: shell, then Home/Admin, then Reports/Events, Marketing last. `tests/server-pages.test.ts` (no dotted Mantine parts) stays until Mantine is removed.
+- **Checks before merging:** `npm test`, `npm run build`, and look at every migrated screen on desktop and phone while signed in. Local `next build` needs Google Fonts access (Inter).

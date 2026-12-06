@@ -5,7 +5,12 @@ import { ColorSchemeScript, MantineProvider, mantineHtmlProps } from "@mantine/c
 import { Notifications } from "@mantine/notifications";
 import FlashToast from "@/components/FlashToast";
 import TopProgress from "@/components/TopProgress";
+import AstryxProviders from "./providers";
 import { makeTheme } from "@/lib/theme";
+import "@astryxdesign/theme-neutral/fonts.css";
+import "@astryxdesign/core/reset.css";
+import "@astryxdesign/core/astryx.css";
+import "@astryxdesign/theme-neutral/theme.css";
 import "@mantine/core/styles.css";
 import "@mantine/dates/styles.css";
 import "@mantine/notifications/styles.css";
@@ -31,7 +36,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <MantineProvider theme={theme} defaultColorScheme="light">
           <Notifications position="top-right" limit={3} />
           <Suspense><FlashToast /><TopProgress /></Suspense>
-          {children}
+          <AstryxProviders>{children}</AstryxProviders>
         </MantineProvider>
       </body>
     </html>
