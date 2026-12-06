@@ -22,7 +22,7 @@ const ICONS = { marketing: "Megaphone", events: "CalendarDays", reports: "ChartC
 
 export function ModuleCard({ href, title, text, icon, badge }: { href: string; title: string; text: string; icon: keyof typeof ICONS; badge?: string }) {
   return (
-    <ClickableCard href={href} label={title} padding={5} elevation="low">
+    <ClickableCard href={href} label={title} padding={5}>
       <VStack gap={3}>
         <HStack justify="between">
           <NIcon name={ICONS[icon]} size="lg" color="accent" />

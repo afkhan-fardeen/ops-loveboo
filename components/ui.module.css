@@ -12,3 +12,7 @@
 .rowList > * + * { border-top: 1px solid var(--color-border); }
 .nowrap { white-space: nowrap; }
 .num { font-variant-numeric: tabular-nums; }
+/* Give edge-to-edge tables the same inset as the card title above them. */
+.tableWrap :global(th:first-child), .tableWrap :global(td:first-child) { padding-inline-start: var(--spacing-4); }
+.tableWrap :global(th:last-child), .tableWrap :global(td:last-child) { padding-inline-end: var(--spacing-4); }
+.tableWrap :global(td) { white-space: nowrap; }

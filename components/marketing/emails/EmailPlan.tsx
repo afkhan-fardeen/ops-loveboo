@@ -66,14 +66,14 @@ export default function EmailPlan({ emails, owners, canEdit, today }: { emails: 
     <VStack gap={4}>
       <HStack gap={2} wrap="wrap" align="end" justify="between">
         <HStack gap={2} wrap="wrap" align="end">
-          <SegmentedControl label="Email plan view" value={tab} onChange={setTab}>
+          <SegmentedControl label="Email plan view" size="sm" value={tab} onChange={setTab}>
             <SegmentedControlItem value="schedule" label="Schedule" />
             <SegmentedControlItem value="products" label={`Products (${products.length})`} />
           </SegmentedControl>
           {tab === "schedule" && <>
-            <TextInput label="Search" isLabelHidden placeholder="Search" startIcon="search" hasClear value={q} onChange={setQ} width={200} />
-            <Selector label="Owner" isLabelHidden placeholder="All owners" options={owners.map((o) => ({ value: o.id, label: o.name || o.email }))} value={owner} onChange={setOwner} hasClear hasSearch width={180} />
-            <Switch label="Show sent" value={showPast} onChange={setShowPast} />
+            <TextInput label="Search" isLabelHidden placeholder="Search" startIcon="search" hasClear size="sm" value={q} onChange={setQ} width={200} />
+            <Selector label="Owner" isLabelHidden size="sm" placeholder="All owners" options={owners.map((o) => ({ value: o.id, label: o.name || o.email }))} value={owner} onChange={setOwner} hasClear hasSearch width={180} />
+            <Switch label="Show sent" size="sm" value={showPast} onChange={setShowPast} />
           </>}
         </HStack>
         <HStack gap={1.5}>
@@ -114,10 +114,10 @@ export default function EmailPlan({ emails, owners, canEdit, today }: { emails: 
                               </HStack>
                             </HStack>
                             <Chips e={e} />
-                            <HStack gap={4} wrap="wrap">
-                              <HStack gap={1}><Icon icon={FileText} size="sm" color="secondary" /><Text size="xsm" color="secondary">{e.copy ? "Copy added" : "No copy yet"}</Text></HStack>
-                              {e.links.length > 0 && <HStack gap={1}><Icon icon={Link2} size="sm" color="secondary" /><Text size="xsm" color="secondary">{e.links.length} link{e.links.length === 1 ? "" : "s"}</Text></HStack>}
-                              {e.owner_id && <HStack gap={1}><Avatar name={ownerName(owners, e.owner_id)} size="xsm" tooltip={false} /><Text size="xsm" color="secondary">{ownerName(owners, e.owner_id)}</Text></HStack>}
+                            <HStack gap={4} wrap="wrap" align="center">
+                              <HStack gap={1} align="center"><Icon icon={FileText} size="sm" color="secondary" /><Text size="xsm" color="secondary">{e.copy ? "Copy added" : "No copy yet"}</Text></HStack>
+                              {e.links.length > 0 && <HStack gap={1} align="center"><Icon icon={Link2} size="sm" color="secondary" /><Text size="xsm" color="secondary">{e.links.length} link{e.links.length === 1 ? "" : "s"}</Text></HStack>}
+                              {e.owner_id && <HStack gap={1} align="center"><Avatar name={ownerName(owners, e.owner_id)} size="xsm" tooltip={false} /><Text size="xsm" color="secondary">{ownerName(owners, e.owner_id)}</Text></HStack>}
                               {!canEdit && e.copy && <Button label="Read copy" variant="ghost" size="sm" onClick={() => setView(e)} />}
                             </HStack>
                           </VStack>

@@ -62,7 +62,7 @@ type Col<T> = { label: string; align?: "right"; hideBelow?: "sm" | "md"; render:
 export function DataTable<T>({ cols, rows, rowKey }: { cols: Col<T>[]; rows: T[]; rowKey: (r: T) => string; minWidth?: number }) {
   const wrap = (c: Col<T>, node: ReactNode) => (c.align === "right" ? <div className={s.right}>{node}</div> : node);
   return (
-    <Table hasHover>
+    <Table hasHover density="spacious">
       <TableHeader>
         <TableRow>
           {cols.map((c, i) => <TableHeaderCell key={i}>{wrap(c, c.label)}</TableHeaderCell>)}
