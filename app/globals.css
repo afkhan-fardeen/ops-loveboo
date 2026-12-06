@@ -1,110 +1,33 @@
-/* Soft backdrop so the glass surfaces have something to blur. */
-body {
-  min-height: 100dvh;
-  background-color: #f4f8f7;
-  background-image:
-    radial-gradient(42rem 32rem at 0% 0%, rgb(0 109 104 / 0.14), transparent 70%),
-    radial-gradient(38rem 30rem at 100% 12%, rgb(120 189 185 / 0.22), transparent 70%),
-    radial-gradient(40rem 30rem at 55% 105%, rgb(0 109 104 / 0.10), transparent 70%);
-  background-attachment: fixed;
-}
-
-/* Subtle glass: cards, sidebar, mobile header. Keep it light so text stays AA. */
-.mantine-Paper-root,
-.sidebar-panel,
-.mantine-AppShell-header {
-  background-color: rgb(255 255 255 / 0.72);
-  -webkit-backdrop-filter: blur(12px) saturate(1.3);
-  backdrop-filter: blur(12px) saturate(1.3);
-}
-.mantine-Paper-root[data-with-border] { border-color: rgb(255 255 255 / 0.85); box-shadow: 0 4px 24px rgb(0 109 104 / 0.07), inset 0 1px 0 rgb(255 255 255 / 0.7); }
-.mantine-AppShell-header { border-color: rgb(0 109 104 / 0.10); background-color: rgb(255 255 255 / 0.66); }
-.mantine-AppShell-navbar { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
-.sidebar-panel { border: 1px solid rgb(255 255 255 / 0.85); border-radius: 20px; background-color: rgb(255 255 255 / 0.7); box-shadow: 0 8px 32px rgb(0 109 104 / 0.10), inset 0 1px 0 rgb(255 255 255 / 0.7); }
-.mantine-NavLink-root { border-radius: 12px; }
-.mantine-NavLink-root[data-active] { font-weight: 600; }
-.mantine-ActionIcon-root { border-radius: 12px; }
-
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .mantine-Paper-root, .sidebar-panel, .mantine-AppShell-header { background-color: #fff; }
-}
-@media (prefers-reduced-transparency: reduce) {
-  .mantine-Paper-root, .sidebar-panel, .mantine-AppShell-header { background-color: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; }
-}
-
-.lift { transition: transform 0.15s ease, box-shadow 0.15s ease; }
-.lift:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgb(0 109 104 / 0.14); }
-@media (prefers-reduced-motion: reduce) { .lift, .lift:hover { transition: none; transform: none; } }
+/* Astryx supplies the theme, reset and components (see app/layout.tsx). This file holds only page-level behaviour. */
+html { -webkit-text-size-adjust: 100%; }
+body { min-height: 100dvh; -webkit-tap-highlight-color: transparent; }
+@media (max-width: 47.99em) { body { overscroll-behavior-y: none; } }
 
 /* Motion: quick, quiet, and off for reduced-motion users. */
 @keyframes page-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 .page-in { animation: page-in 0.22s ease-out; }
-.mantine-Button-root { transition: transform 0.08s ease, background-color 0.15s ease, box-shadow 0.15s ease; }
-.mantine-Button-root:active:not(:disabled) { transform: translateY(1px) scale(0.99); }
-.mantine-Table-tr { transition: background-color 0.12s ease; }
-.mantine-NavLink-root, .mantine-ActionIcon-root { transition: background-color 0.15s ease, color 0.15s ease; }
+@media (prefers-reduced-motion: reduce) { .page-in { animation: none; } }
 
-
-@media (prefers-reduced-motion: reduce) { .page-in { animation: none; } .mantine-Button-root { transition: none; } .mantine-Button-root:active:not(:disabled) { transform: none; } }
-
-/* Top progress bar and skip link */
+/* Top progress bar */
 .top-progress { position: fixed; inset: 0 0 auto 0; height: 3px; z-index: 1000; pointer-events: none; transition: opacity 0.25s ease; }
-.top-progress > div { height: 100%; background: var(--mantine-color-brand-6); border-radius: 0 3px 3px 0; box-shadow: 0 0 8px rgb(0 109 104 / 0.5); transition: width 0.25s ease; }
-.skip-link { position: fixed; left: 12px; top: -48px; z-index: 1100; padding: 8px 14px; border-radius: 10px; background: var(--mantine-color-brand-6); color: #fff; font-weight: 600; text-decoration: none; transition: top 0.15s ease; }
-.skip-link:focus { top: 12px; }
-@media (prefers-reduced-motion: reduce) { .top-progress, .top-progress > div, .skip-link { transition: none; } }
-
-/* ---- Phone app feel ---- */
-html { -webkit-text-size-adjust: 100%; }
-body { -webkit-tap-highlight-color: transparent; }
-@media (max-width: 47.99em) {
-  body { overscroll-behavior-y: none; }
-  /* 16px inputs stop iOS Safari zooming the page when a field is focused */
-  .mantine-Input-input, .mantine-Textarea-input, .mantine-Select-input, .mantine-PasswordInput-input, .mantine-NativeSelect-input, .mantine-TagsInput-input, .mantine-PillsInput-input { font-size: 16px; min-height: 44px; }
-  .mantine-AppShell-header { padding-top: env(safe-area-inset-top, 0px); }
-}
-.mantine-AppShell-footer.tabbar {
-  display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; align-items: stretch;
-  padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
-  background-color: rgb(255 255 255 / 0.82); -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4);
-  border-top: 1px solid rgb(0 109 104 / 0.12);
-}
-.tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 48px; border: 0; background: none; color: var(--mantine-color-gray-7); text-decoration: none; font: inherit; border-radius: 14px; cursor: pointer; transition: color 0.15s ease, transform 0.08s ease; }
-.tab:active { transform: scale(0.94); }
-.tab-icon { display: grid; place-items: center; width: 52px; height: 28px; border-radius: 14px; transition: background-color 0.2s ease; }
-.tab-label { font-size: 11px; font-weight: 500; line-height: 1; }
-.tab[data-active] { color: var(--mantine-color-brand-7); }
-.tab[data-active] .tab-icon { background: rgb(0 109 104 / 0.14); }
-.tab[data-active] .tab-label { font-weight: 700; }
-@media (prefers-reduced-motion: reduce) { .tab, .tab-icon { transition: none; } .tab:active { transform: none; } }
-@media (prefers-reduced-transparency: reduce) { .mantine-AppShell-footer.tabbar { background-color: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; } }
-
-/* ---- Cohesive controls on phones: one tap-target size, one corner radius ---- */
-@media (max-width: 47.99em) {
-  .mantine-Button-root { min-height: 44px; height: auto; padding-inline: 18px; font-size: 15px; }
-  .mantine-Button-root[data-size="compact-sm"] { min-height: 36px; }
-  .mantine-ActionIcon-root { min-width: 40px; min-height: 40px; }
-  .mantine-SegmentedControl-root { min-height: 44px; }
-  .mantine-SegmentedControl-label { min-height: 40px; display: grid; place-items: center; }
-  .mantine-NavLink-root { min-height: 48px; }
-  .mantine-Paper-root { border-radius: 16px; }
-}
+.top-progress > div { height: 100%; background: var(--color-accent); border-radius: 0 3px 3px 0; box-shadow: 0 0 8px var(--color-accent-muted); transition: width 0.25s ease; }
+@media (prefers-reduced-motion: reduce) { .top-progress, .top-progress > div { transition: none; } }
 
 /* Marketing calendar (FullCalendar) */
-.fc { --fc-border-color: var(--mantine-color-default-border); --fc-today-bg-color: rgb(0 109 104 / 0.06); --fc-page-bg-color: transparent; --fc-neutral-bg-color: var(--mantine-color-gray-light); --fc-list-event-hover-bg-color: rgb(0 109 104 / 0.06); font-family: inherit; }
+.fc { --fc-border-color: var(--color-border); --fc-today-bg-color: color-mix(in srgb, var(--color-accent) calc(0.06 * 100%), transparent); --fc-page-bg-color: transparent; --fc-neutral-bg-color: var(--color-background-muted); --fc-list-event-hover-bg-color: color-mix(in srgb, var(--color-accent) calc(0.06 * 100%), transparent); font-family: inherit; }
 .fc .fc-scrollgrid { border-radius: 12px; overflow: hidden; }
-.fc .fc-col-header-cell-cushion { font-size: 11px; text-transform: uppercase; letter-spacing: 0.07em; font-weight: 700; color: var(--mantine-color-dimmed); padding: 9px 4px; }
-.fc .fc-daygrid-day-number { padding: 6px 8px; font-size: 13px; font-weight: 600; color: var(--mantine-color-text); }
+.fc .fc-col-header-cell-cushion { font-size: 11px; text-transform: uppercase; letter-spacing: 0.07em; font-weight: 700; color: var(--color-text-secondary); padding: 9px 4px; }
+.fc .fc-daygrid-day-number { padding: 6px 8px; font-size: 13px; font-weight: 600; color: var(--color-text-primary); }
 .fc .fc-day-other .fc-daygrid-day-number { opacity: 0.4; }
-.fc .fc-day-today .fc-daygrid-day-number { background: #006d68; color: #fff; border-radius: 99px; margin: 4px; padding: 1px 8px; }
+.fc .fc-day-today .fc-daygrid-day-number { background: var(--color-accent); color: var(--color-on-accent); border-radius: 99px; margin: 4px; padding: 1px 8px; }
 .fc .fc-daygrid-day-frame { min-height: 108px; }
 .fc .fc-dayGridWeek-view .fc-daygrid-day-frame { min-height: 340px; }
-.fc .fc-more-link { font-size: 11px; font-weight: 700; color: #006d68; }
-.fc .fc-highlight { background: rgb(0 109 104 / 0.14); }
+.fc .fc-more-link { font-size: 11px; font-weight: 700; color: var(--color-accent); }
+.fc .fc-highlight { background: color-mix(in srgb, var(--color-accent) calc(0.14 * 100%), transparent); }
 .fc .fc-event { cursor: pointer; }
 .fc .mkt-ev.fc-daygrid-event, .fc .mkt-ev.fc-daygrid-block-event { background: transparent !important; border: 0 !important; margin: 1px 3px; box-shadow: none; }
 .fc .mkt-ev .fc-event-main { padding: 0; }
-.mkt-chip { display: flex; align-items: center; gap: 5px; min-width: 0; width: 100%; padding: 2px 7px; border-radius: 7px; border-left: 3px solid; font-size: 12px; font-weight: 600; line-height: 1.45; color: var(--mantine-color-text); overflow: hidden; white-space: nowrap; transition: transform 0.12s ease, box-shadow 0.12s ease; }
+.mkt-chip { display: flex; align-items: center; gap: 5px; min-width: 0; width: 100%; padding: 2px 7px; border-radius: 7px; border-left: 3px solid; font-size: 12px; font-weight: 600; line-height: 1.45; color: var(--color-text-primary); overflow: hidden; white-space: nowrap; transition: transform 0.12s ease, box-shadow 0.12s ease; }
 .mkt-chip-item { font-weight: 500; }
 .mkt-chip-tag { font-size: 9px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; flex: none; }
 .mkt-chip-title { overflow: hidden; text-overflow: ellipsis; }
@@ -112,7 +35,7 @@ body { -webkit-tap-highlight-color: transparent; }
 .fc .mkt-cancelled .mkt-chip { opacity: 0.5; text-decoration: line-through; }
 .fc .mkt-overdue .mkt-chip-title { color: #c92a2a; font-weight: 700; }
 .fc .fc-list { border-radius: 12px; overflow: hidden; }
-.fc .fc-list-day-cushion { background: var(--mantine-color-gray-light); font-weight: 700; }
+.fc .fc-list-day-cushion { background: var(--color-background-muted); font-weight: 700; }
 .fc .fc-list-event td { padding: 8px 12px; }
 .fc .fc-list-event .mkt-chip { width: auto; display: inline-flex; }
 .fc .fc-multimonth { border-radius: 12px; overflow: hidden; }

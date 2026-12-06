@@ -4,7 +4,7 @@ import { Card } from "@astryxdesign/core/Card";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { IconChartBar, IconFileSpreadsheet, IconMail } from "@tabler/icons-react";
+import { ChartColumn, FileSpreadsheet, Mail } from "lucide-react";
 import { getUser } from "@/lib/auth";
 import { serverClient } from "@/lib/supabase";
 import LoginForm from "./LoginForm";
@@ -23,9 +23,9 @@ async function signIn(form: FormData) {
 }
 
 const POINTS = [
-  { icon: IconChartBar, title: "Yesterday at a glance", text: "Net sales, orders and locations, ready every morning." },
-  { icon: IconMail, title: "Daily email", text: "The same numbers in your inbox, with the Excel attached." },
-  { icon: IconFileSpreadsheet, title: "Every day on record", text: "Jump to any date and export it in one click." },
+  { icon: ChartColumn, title: "Yesterday at a glance", text: "Net sales, orders and locations, ready every morning." },
+  { icon: Mail, title: "Daily email", text: "The same numbers in your inbox, with the Excel attached." },
+  { icon: FileSpreadsheet, title: "Every day on record", text: "Jump to any date and export it in one click." },
 ];
 
 export const metadata = { title: "Sign in" };

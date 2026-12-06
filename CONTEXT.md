@@ -7,7 +7,7 @@ Last updated: 2026-12-06 (branch `astryx-ui`, not merged; `main` is unchanged an
 ## 1. What this is
 Internal portal for **loveboo.com** at **ops.loveboo.com**. One module today: **Reports**, containing one report, **Daily Sales**: pick a date, see that day's orders, units, total sales and discounts, and email it on the spot. A scheduled job also stores yesterday's report and emails it to the recipients each day.
 
-- **Stack:** Next.js 15 (App Router, TypeScript) · Mantine 8 (teal theme `#006D68`, glass surfaces) · Supabase (Auth + Postgres) · Shopify Admin GraphQL · Resend · Vercel. Repo: `afkhan-fardeen/ops-loveboo` (`main`).
+- **Stack:** Next.js 15 (App Router, TypeScript) · Astryx 0.7 (stock neutral theme; Mantine removed on branch `astryx-ui`) · Supabase (Auth + Postgres) · Shopify Admin GraphQL · Resend · Vercel. Repo: `afkhan-fardeen/ops-loveboo` (`main`).
 - **Data source:** Shopify store `love-boo-store.myshopify.com` (GBP, prices include VAT), read-only, API version in `SHOPIFY_API_VERSION`.
 - **Supabase project:** ref `mmsuyaymllemvztzbonk`. All access is server-side with the service-role key; RLS is on for every table with no public policies.
 - **Timezone:** everything is **Bahrain time (GMT+3, no daylight saving)**, one constant in `lib/timezone.ts`: where a day starts and ends, the send time, and every time shown. London time was removed on purpose.
@@ -27,7 +27,7 @@ Internal portal for **loveboo.com** at **ops.loveboo.com**. One module today: **
 | Automatic daily email | **Not reliable until the scheduler is fixed** (send time is 09:30 in the DB). Emails have mostly gone out via Send email now. |
 | Inventory module | Plan only (`docs/INVENTORY-MODULE-PLAN.md`). Not built. |
 | Registration (Expo) guest email | **Live.** Webhook `/api/webhooks/registration` + `lib/registration-email.ts`; migrations 009/010 run. Events screen shows signups. See the change log for the gift / QR-code email rules. |
-| **UI migration to Astryx** (Meta's design system) | **In progress on branch `astryx-ui`.** Foundation + Sign-in page done; every other screen is still Mantine. Plan and rules: §17. |
+| **UI migration to Astryx** (Meta's design system) | **Whole portal migrated on branch `astryx-ui`, Mantine removed; not merged.** Needs a signed-in review on desktop and phone before merging. Notes: §17. |
 | Marketing module (calendar of campaigns and deliverables) | **Phase 1 built, switched off until set up.** Run `migrations/011_marketing.sql` once, then tick **Marketing** (view) / **Marketing: can edit** per person in Users. Plan + ticked progress list: `docs/MARKETING-MODULE-PLAN.md`. Reminders and the Monday digest are a later step. |
 
 ## 3. Files
@@ -51,7 +51,7 @@ Internal portal for **loveboo.com** at **ops.loveboo.com**. One module today: **
 | `lib/schedule.ts`, `lib/timezone.ts` | Send-time helpers; the single timezone constant. |
 | `lib/health.ts`, `lib/jobs.ts` | Health checks; run log (`job_runs`, 14 days). |
 | `lib/auth.ts`, `lib/modules.ts`, `lib/supabase.ts` | Session + profile (30 s cache), module ids (`reports`; legacy `sales` is mapped), Supabase clients. |
-| `lib/format.ts`, `lib/names.ts`, `lib/progress.ts`, `lib/theme.ts` | Formatting/dates; greeting name; top-progress trigger; Mantine theme. |
+| `lib/format.ts`, `lib/names.ts`, `lib/progress.ts`, `lib/notify.ts` | Formatting/dates; greeting name; top-progress trigger; `useNotify()` toasts (Astryx). |
 | `app/(app)/marketing/` | Marketing screens: `page.tsx` What's on, `calendar/`, `tasks/`, `campaigns/[id]/`, `actions.ts` (save / delete / status; edit right enforced on the server), `layout.tsx` (tabs + New buttons). |
 | `components/marketing/` | `calendar/` (`CalendarWorkspace`, `FcCalendar` for Month / Week / Agenda / Year, `TimelineView`, `BoardView`, `DetailDrawer`), `Editors` (campaign / deliverable drawers, status menu), `DeliverablesTable`, `CampaignCard`, `LinkChips` (Drive-aware), `LinksField`, `MarketsField`. |
 | `app/(app)/marketing/team/`, `app/(app)/marketing/guide/` | Team tab (admins: add members, set Marketing access; actions in `team/actions.ts`) and the in-portal Guide. Guide text also in `docs/MARKETING-GUIDE.md`. |
@@ -110,7 +110,7 @@ Verified against Shopify's own ShopifyQL report (orders, net sales, shipping, VA
 - Reads are cached 5 min (`unstable_cache`, tag `sales`, keys versioned `v3`); writes call `revalidateTag("sales")`. Emails always read fresh rows.
 
 ## 11. UI conventions
-- Mantine + brand teal; glass cards and sidebar, rounded corners; sidebar collapses to an icon rail (cookie `sidebar`); phones get a bottom tab bar (Home, Reports, Users, Account), an app bar (logo or title, Back on sub-screens, avatar) and a closable account sheet (X, swipe, tap outside, Escape, on navigation).
+- Astryx `AppShell` + collapsible `SideNav` (cookie `sidebar` keeps the collapse); on phones it becomes a top bar with a drawer. Stock neutral theme, no custom colours.
 - Feedback: toasts for every result (`?ok=` / `?err=` or direct), top progress bar, per-page skeletons, spinner buttons, styled confirm dialogs (`SubmitButton confirm`), sign-out in red, page titles per route, skip link.
 
 ## 12. Config
@@ -155,12 +155,13 @@ Run: `npm install`, `npm run dev`, `npm test`, `npm run build`. SQL changes are 
 - 2026-10-27 — Email programme (Sun + Thu promo emails) proposed as part of Marketing; plan and tick-list in `docs/MARKETING-MODULE-PLAN.md` section 6. Not started.
 - 2026-10-27 — Marketing **email plan** built: every Sunday/Thursday send on its date with a theme, products to push and copy; Products table; emails on the calendar and in What's on. Needs `migrations/012_marketing_emails.sql` run once. Replaces the earlier "proposed" note.
 - 2026-12-06 — Branch `astryx-ui`: Astryx installed beside Mantine; stock neutral theme; Sign-in page migrated. See §17.
+- 2026-12-06 — Branch `astryx-ui`: whole portal redesigned in Astryx and Mantine removed (see §17).
 
 ## 17. Astryx UI migration (branch `astryx-ui`)
 Goal: Astryx's default components and default theme, replacing Mantine screen by screen. Astryx = `@astryxdesign/core` (+ `theme-neutral`, `@stylexjs/stylex`, dev `@astryxdesign/cli`), version 0.7.19, beta. No build plugin: it ships pre-built CSS.
 - **Theme (decision 2026-12-06): stock Astryx `neutral`, no custom colours or fonts.** Wired in `app/providers.tsx` (`neutralTheme` from `@astryxdesign/theme-neutral/built`) and the CSS imports in `app/layout.tsx` (neutral fonts.css, core reset.css, astryx.css, neutral theme.css). Fonts are Figtree, self-hosted by the theme package. Do not add Love Boo colour overrides unless asked; the brand teal now only survives in unmigrated Mantine screens and the logo.
-- **Coexistence:** both libraries load in `app/layout.tsx`. Astryx CSS is in low-priority `@layer`s, Mantine's is unlayered, so Mantine screens look unchanged. `app/globals.css` (glass styling, `body` background) is still Mantine-era; clean it up when the last Mantine screen is gone.
+- **Mantine is gone** (`@mantine/*`, `postcss-preset-mantine`, `@tabler/icons-react`, `dayjs`, `lib/theme.ts` removed). Icons are `lucide-react` used as `<Icon icon={X} />`. `app/globals.css` is now tiny (body, page-in, top progress, FullCalendar overrides using Astryx tokens like `--color-border`). Inter is no longer loaded, so `next build` no longer needs Google Fonts.
 - **API differences to remember:** Astryx `Button` needs `label` and uses `variant="primary"`, `isLoading`; fields are controlled (`value` + `onChange(value)`, `htmlName` for form posts, `isRequired`); layout uses `VStack`/`HStack` with `gap` steps. Look things up with `npm run astryx -- component <Name>` and `-- docs <topic>`. `AGENTS.md` holds the generated Astryx guide.
-- **Done:** `app/(auth)/login/` (page, `LoginForm.tsx`, `login.module.css`).
-- **Still Mantine:** AppFrame/shell, Home, Reports, Events, Marketing (calendar is the riskiest), Admin, toasts (`FlashToast`), `SubmitButton`, `ui.tsx`. Order: shell, then Home/Admin, then Reports/Events, Marketing last. `tests/server-pages.test.ts` (no dotted Mantine parts) stays until Mantine is removed.
-- **Checks before merging:** `npm test`, `npm run build`, and look at every migrated screen on desktop and phone while signed in. Local `next build` needs Google Fonts access (Inter).
+- **Done:** every screen: shell, Home, Reports (daily sales, settings), Events, Admin (users, health), Marketing (what's on, calendar with FullCalendar/timeline/board, campaign, tasks, emails, team, guide), sign-in, error/404/loading. Shared pieces: `components/ui.tsx` (PageHeader, DataTable, Section, Kpi, EmptyState, RowList), `components/marketing/{ui,fields}.tsx` (form fields that post under `name`, so server actions still receive the same FormData), `SubmitButton` (with confirm dialog), `lib/notify.ts`.
+- **Not verified by me:** I could not sign in, so signed-in screens were checked only by `tsc`, `npm test` (33 pass) and a successful `next build`. Review every screen on the Vercel preview, especially Marketing calendar drag/drop, the editors' date and select fields, the status dropdown, and the phone layout. `tests/server-pages.test.ts` stays as a general guard against dotted sub-components in server files.
+- **Checks before merging:** `npm test`, `npm run build`, then look at every screen on desktop and phone while signed in.

@@ -2,8 +2,8 @@ import type { NextConfig } from "next";
 
 const csp = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline'", // Next hydration and Mantine's colour-scheme script are inline
-  "style-src 'self' 'unsafe-inline'",  // Mantine injects style attributes
+  "script-src 'self' 'unsafe-inline'", // Next hydration scripts are inline
+  "style-src 'self' 'unsafe-inline'",  // Astryx and Next set inline style attributes
   "img-src 'self' data: https:",
   "font-src 'self' data:",
   "connect-src 'self'",

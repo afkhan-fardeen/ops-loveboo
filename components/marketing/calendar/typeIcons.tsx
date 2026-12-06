@@ -1,7 +1,8 @@
-import { IconAd2, IconBrandInstagram, IconBuildingStore, IconMail, IconMessage, IconPhoto, IconPoint, IconStar, IconTextCaption, IconVideo, IconWorld } from "@tabler/icons-react";
+import type { LucideIcon } from "lucide-react";
+import { Circle, Globe, Image, Mail, Megaphone, MessageSquare, Star, Store, Type, Video } from "lucide-react";
 
-export const TYPE_ICON: Record<string, typeof IconPoint> = {
-  banner: IconPhoto, social_post: IconBrandInstagram, reel_video: IconVideo, email: IconMail, sms: IconMessage, ad_creative: IconAd2,
-  landing_page: IconWorld, influencer: IconStar, in_store: IconBuildingStore, copy: IconTextCaption, other: IconPoint,
+export const TYPE_ICON: Record<string, LucideIcon> = {
+  banner: Image, social_post: Megaphone, reel_video: Video, email: Mail, sms: MessageSquare, ad_creative: Megaphone,
+  landing_page: Globe, influencer: Star, in_store: Store, copy: Type, other: Circle,
 };
-export const typeIcon = (t: string) => TYPE_ICON[t] ?? IconPoint;
+export const typeIcon = (t: string): LucideIcon => TYPE_ICON[t] ?? Circle;

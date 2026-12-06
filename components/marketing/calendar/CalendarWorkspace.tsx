@@ -1,8 +1,21 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useMediaQuery } from "@mantine/hooks";
-import { ActionIcon, Badge, Button, Group, Modal, Paper, SegmentedControl, Select, Stack, Switch, Text, TextInput, Title } from "@mantine/core";
-import { IconChevronLeft, IconChevronRight, IconSearch } from "@tabler/icons-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { Badge } from "@astryxdesign/core/Badge";
+import { Button } from "@astryxdesign/core/Button";
+import { Card } from "@astryxdesign/core/Card";
+import { Dialog, DialogHeader } from "@astryxdesign/core/Dialog";
+import { Heading } from "@astryxdesign/core/Heading";
+import { HStack } from "@astryxdesign/core/HStack";
+import { Icon } from "@astryxdesign/core/Icon";
+import { IconButton } from "@astryxdesign/core/IconButton";
+import { SegmentedControl, SegmentedControlItem } from "@astryxdesign/core/SegmentedControl";
+import { Selector } from "@astryxdesign/core/Selector";
+import { Switch } from "@astryxdesign/core/Switch";
+import { Text } from "@astryxdesign/core/Text";
+import { TextInput } from "@astryxdesign/core/TextInput";
+import { VStack } from "@astryxdesign/core/VStack";
+import dlg from "@/components/dialog.module.css";
 import { addDays, dateLabel } from "@/lib/format";
 import { COLOUR_BY, ITEM_STATUSES, ITEM_TYPES, addMonths, campaignState, isOpen, isOverdue, monthStart, type Campaign, type ColourBy, type Email, type Item, type Owner } from "@/lib/mkt";
 import { CampaignEditor, ItemEditor } from "../Editors";
@@ -20,7 +33,8 @@ const put = (k: string, v: string) => { try { localStorage.setItem(k, v); } catc
 
 /** The planning workspace: six ways to look at the same plan, shared filters, colour options, and quick actions for editors. */
 export default function CalendarWorkspace({ campaigns, items, emails, owners, canEdit, today }: { campaigns: Campaign[]; items: Item[]; emails: Email[]; owners: Owner[]; canEdit: boolean; today: string }) {
-  const small = useMediaQuery("(max-width: 640px)");
+  const [small, setSmall] = useState(false);
+  useEffect(() => { const m = window.matchMedia("(max-width: 640px)"); const f = () => setSmall(m.matches); f(); m.addEventListener("change", f); return () => m.removeEventListener("change", f); }, []);
   const [view, setView] = useState<ViewKey>("month");
   const [f, setF] = useState<Filters>(NONE);
   const [colourBy, setColourBy] = useState<ColourBy>("campaign");
@@ -81,51 +95,56 @@ export default function CalendarWorkspace({ campaigns, items, emails, owners, ca
   const shared = { campaigns: fCampaigns, items: fItems, owners, colourBy, canEdit, today, onSelect: setSel };
 
   return (
-    <Stack gap="md">
-      <Group justify="space-between" align="center" wrap="wrap" gap="sm">
-        <Group gap="xs" wrap="nowrap">
+    <VStack gap={4}>
+      <HStack justify="between" align="center" wrap="wrap" gap={3}>
+        <HStack gap={2} wrap="nowrap">
           {view !== "board" && <>
-            <ActionIcon variant="default" size="lg" aria-label="Previous" onClick={() => nav(-1)}><IconChevronLeft size={18} /></ActionIcon>
-            <ActionIcon variant="default" size="lg" aria-label="Next" onClick={() => nav(1)}><IconChevronRight size={18} /></ActionIcon>
-            <Button variant="default" onClick={goToday}>Today</Button>
+            <IconButton label="Previous" variant="secondary" icon={<Icon icon={ChevronLeft} />} onClick={() => nav(-1)} />
+            <IconButton label="Next" variant="secondary" icon={<Icon icon={ChevronRight} />} onClick={() => nav(1)} />
+            <Button label="Today" variant="secondary" onClick={goToday} />
           </>}
-          <Title order={2} size="h4" ml={6}>{heading}</Title>
-        </Group>
-        <Group gap="sm">
-          {view === "timeline" && <SegmentedControl size="xs" value={scale} onChange={(v) => setScale(v as Scale)} data={[{ value: "weeks", label: "3 months" }, { value: "months", label: "12 months" }]} />}
+          <Heading level={2}>{heading}</Heading>
+        </HStack>
+        <HStack gap={3}>
+          {view === "timeline" && (
+            <SegmentedControl label="Timeline length" size="sm" value={scale} onChange={(v) => setScale(v as Scale)}>
+              <SegmentedControlItem value="weeks" label="3 months" />
+              <SegmentedControlItem value="months" label="12 months" />
+            </SegmentedControl>
+          )}
           {small
-            ? <Select aria-label="View" value={view} onChange={(v) => v && changeView(v)} data={opt(VIEWS)} allowDeselect={false} w={130} />
-            : <SegmentedControl value={view} onChange={changeView} data={opt(VIEWS)} />}
-        </Group>
-      </Group>
+            ? <Selector label="View" isLabelHidden value={view} onChange={(v) => changeView(v)} options={opt(VIEWS)} width={140} />
+            : <SegmentedControl label="View" value={view} onChange={changeView}>{VIEWS.map((v) => <SegmentedControlItem key={v.value} value={v.value} label={v.label} />)}</SegmentedControl>}
+        </HStack>
+      </HStack>
 
-      <Group gap="xs" wrap="wrap" align="flex-end">
-        <TextInput size="xs" placeholder="Search" aria-label="Search" leftSection={<IconSearch size={14} />} value={f.q} onChange={(e) => setF({ ...f, q: e.currentTarget.value })} w={150} />
-        <Select size="xs" placeholder="All campaigns" aria-label="Campaign" data={campaigns.map((c) => ({ value: c.id, label: c.name }))} value={f.campaign || null} onChange={set("campaign")} clearable searchable w={160} />
-        <Select size="xs" placeholder="All types" aria-label="Deliverable type" data={opt(ITEM_TYPES)} value={f.type || null} onChange={set("type")} clearable w={130} />
-        <Select size="xs" placeholder="All statuses" aria-label="Status" data={opt(ITEM_STATUSES)} value={f.status || null} onChange={set("status")} clearable w={125} />
-        <Select size="xs" placeholder="All owners" aria-label="Owner" data={owners.map((o) => ({ value: o.id, label: o.name || o.email }))} value={f.owner || null} onChange={set("owner")} clearable searchable w={140} />
-        <Select size="xs" placeholder="All markets" aria-label="Market" data={markets} value={f.market || null} onChange={set("market")} clearable searchable w={130} />
-        {filtered && <Button size="xs" variant="subtle" onClick={() => setF(NONE)}>Clear</Button>}
-        <Group gap="md" ml="auto">
-          <Select size="xs" label="Colour by" aria-label="Colour deliverables by" data={opt(COLOUR_BY)} value={colourBy} onChange={changeColour} allowDeselect={false} w={115} />
-          {isFc && <Switch size="sm" label="Deliverables" checked={showItems} onChange={(e) => setShowItems(e.currentTarget.checked)} />}
-        </Group>
-      </Group>
+      <HStack gap={2} wrap="wrap" align="end">
+        <TextInput label="Search" isLabelHidden placeholder="Search" startIcon="search" hasClear size="sm" value={f.q} onChange={(v) => setF({ ...f, q: v })} width={170} />
+        <Selector label="Campaign" isLabelHidden size="sm" placeholder="All campaigns" options={campaigns.map((c) => ({ value: c.id, label: c.name }))} value={f.campaign || null} onChange={set("campaign")} hasClear hasSearch width={180} />
+        <Selector label="Deliverable type" isLabelHidden size="sm" placeholder="All types" options={opt(ITEM_TYPES)} value={f.type || null} onChange={set("type")} hasClear width={150} />
+        <Selector label="Status" isLabelHidden size="sm" placeholder="All statuses" options={opt(ITEM_STATUSES)} value={f.status || null} onChange={set("status")} hasClear width={150} />
+        <Selector label="Owner" isLabelHidden size="sm" placeholder="All owners" options={owners.map((o) => ({ value: o.id, label: o.name || o.email }))} value={f.owner || null} onChange={set("owner")} hasClear hasSearch width={160} />
+        <Selector label="Market" isLabelHidden size="sm" placeholder="All markets" options={markets.map((m) => ({ value: m, label: m }))} value={f.market || null} onChange={set("market")} hasClear hasSearch width={150} />
+        {filtered && <Button label="Clear" size="sm" variant="ghost" onClick={() => setF(NONE)} />}
+        <HStack gap={3} align="end">
+          <Selector label="Colour by" size="sm" options={opt(COLOUR_BY)} value={colourBy} onChange={(v) => changeColour(v)} width={140} />
+          {isFc && <Switch label="Deliverables" value={showItems} onChange={setShowItems} />}
+        </HStack>
+      </HStack>
 
-      <Group gap={8}>
-        <Badge variant="light" color="teal" size="lg">{stats.live} live now</Badge>
-        <Badge variant="light" color="blue" size="lg">{stats.due} due in 7 days</Badge>
-        <Badge variant="light" color={stats.overdue ? "red" : "gray"} size="lg">{stats.overdue} overdue</Badge>
-        {canEdit && isFc && view !== "agenda" && <Text size="xs" c="dimmed" ml="xs">Click a day to add. Drag across days to create a campaign. Drag anything to reschedule.</Text>}
-      </Group>
+      <HStack gap={2} wrap="wrap">
+        <Badge label={`${stats.live} live now`} variant="teal" />
+        <Badge label={`${stats.due} due in 7 days`} variant="blue" />
+        <Badge label={`${stats.overdue} overdue`} variant={stats.overdue ? "red" : "neutral"} />
+        {canEdit && isFc && view !== "agenda" && <Text size="xsm" color="secondary">Click a day to add. Drag across days to create a campaign. Drag anything to reschedule.</Text>}
+      </HStack>
 
       {isFc
-        ? <Paper withBorder radius="lg" p="sm" shadow="xs"><FcCalendar ref={fc} view={view as "month" | "week" | "agenda" | "year"} {...shared} emails={fEmails} showItems={showItems} onTitle={setTitle}
-            onQuickAdd={setQuick} onCreateRange={(a, b) => open("campaign", { starts_on: a, ends_on: b })} /></Paper>
+        ? <Card padding={3}><FcCalendar ref={fc} view={view as "month" | "week" | "agenda" | "year"} {...shared} emails={fEmails} showItems={showItems} onTitle={setTitle}
+            onQuickAdd={setQuick} onCreateRange={(a, b) => open("campaign", { starts_on: a, ends_on: b })} /></Card>
         : view === "timeline" ? <TimelineView {...shared} anchor={anchor} scale={scale} /> : <BoardView {...shared} />}
 
-      <Text size="xs" c="dimmed">
+      <Text size="xsm" color="secondary">
         {view === "timeline"
           ? "Bars are campaigns. Diamonds are due dates, dots are go-live dates; a red outline means overdue. Today is the green line."
           : view === "board" ? "Cards are deliverables, grouped by status." + (canEdit ? " Drag a card to another column to change its status." : "")
@@ -134,17 +153,20 @@ export default function CalendarWorkspace({ campaigns, items, emails, owners, ca
 
       <DetailDrawer sel={sel} onClose={() => setSel(null)} campaigns={campaigns} items={items} emails={emails} owners={owners} canEdit={canEdit} today={today} />
 
-      <Modal opened={!!quick} onClose={() => setQuick(null)} title={<Text fw={700}>{quick ? dateLabel(quick, true) : ""}</Text>} size="sm" centered zIndex={300}>
-        <Stack gap="xs">
-          <Button variant="default" onClick={() => open("item", { due_on: quick! })}>New deliverable due this day</Button>
-          <Button variant="default" onClick={() => open("item", { live_on: quick! })}>New deliverable going live this day</Button>
-          <Button variant="default" onClick={() => open("email", { send_on: quick! })}>New email on this day</Button>
-          <Button onClick={() => open("campaign", { starts_on: quick!, ends_on: quick! })}>New campaign starting this day</Button>
-        </Stack>
-      </Modal>
+      <Dialog isOpen={!!quick} onOpenChange={(o) => !o && setQuick(null)} width={380} padding={0}>
+        <DialogHeader title={quick ? dateLabel(quick, true) : ""} onOpenChange={(o) => !o && setQuick(null)} />
+        <div className={dlg.body}>
+          <VStack gap={2}>
+            <Button label="New deliverable due this day" variant="secondary" width="100%" onClick={() => open("item", { due_on: quick! })} />
+            <Button label="New deliverable going live this day" variant="secondary" width="100%" onClick={() => open("item", { live_on: quick! })} />
+            <Button label="New email on this day" variant="secondary" width="100%" onClick={() => open("email", { send_on: quick! })} />
+            <Button label="New campaign starting this day" width="100%" onClick={() => open("campaign", { starts_on: quick!, ends_on: quick! })} />
+          </VStack>
+        </div>
+      </Dialog>
       {editor?.kind === "campaign" && <CampaignEditor key={editor.key} owners={owners} prefill={editor.prefill} controlled={{ open: true, onClose: () => setEditor(null) }} />}
       {editor?.kind === "email" && <EmailEditor key={editor.key} owners={owners} prefillDate={editor.prefill.send_on} controlled={{ open: true, onClose: () => setEditor(null) }} />}
       {editor?.kind === "item" && <ItemEditor key={editor.key} campaigns={pick} owners={owners} prefill={editor.prefill} back="/marketing/calendar" controlled={{ open: true, onClose: () => setEditor(null) }} />}
-    </Stack>
+    </VStack>
   );
 }

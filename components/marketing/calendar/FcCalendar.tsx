@@ -8,7 +8,7 @@ import multiMonthPlugin from "@fullcalendar/multimonth";
 import interactionPlugin from "@fullcalendar/interaction";
 import type { DatesSetArg, EventContentArg, EventDropArg, EventInput } from "@fullcalendar/core";
 import type { EventResizeDoneArg } from "@fullcalendar/interaction";
-import { notifications } from "@mantine/notifications";
+import { useNotify } from "@/lib/notify";
 import { addDays } from "@/lib/format";
 import { TYPE_COLOURS, colourFor, isOverdue, tint, type Email } from "@/lib/mkt";
 import { moveCampaign, moveEmail, moveItemDate, type Result } from "@/app/(app)/marketing/actions";
@@ -43,6 +43,7 @@ function EventContent({ arg }: { arg: EventContentArg }) {
 const FcCalendar = forwardRef<FcHandle, Props>(function FcCalendar({ view, emails, campaigns, items, owners, colourBy, canEdit, today, showItems, onSelect, onTitle, onQuickAdd, onCreateRange }, ref) {
   const cal = useRef<FullCalendar>(null);
   const router = useRouter();
+  const notify = useNotify();
   useImperativeHandle(ref, () => ({ prev: () => cal.current?.getApi().prev(), next: () => cal.current?.getApi().next(), today: () => cal.current?.getApi().today() }));
   useEffect(() => { cal.current?.getApi().changeView(FC_VIEW[view]); }, [view]);
 
@@ -69,9 +70,7 @@ const FcCalendar = forwardRef<FcHandle, Props>(function FcCalendar({ view, email
     return out;
   }, [campaigns, items, emails, owners, colourBy, canEdit, showItems, today]);
 
-  const report = (r: Result) => notifications.show(r.ok
-    ? { color: "brand", message: r.message, autoClose: 3000 }
-    : { color: "red", title: "Couldn’t move that", message: r.message, autoClose: 8000 });
+  const report = (r: Result) => notify.result(r);
   const moved = async (info: EventDropArg | EventResizeDoneArg) => {
     const e = info.event, p = e.extendedProps as { kind: string; id: string };
     try {

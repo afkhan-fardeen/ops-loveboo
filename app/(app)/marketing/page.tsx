@@ -1,9 +1,14 @@
-import Link from "next/link";
-import { Anchor, Badge, Group, Paper, SimpleGrid, Stack, Text, Title } from "@mantine/core";
+import { Badge } from "@astryxdesign/core/Badge";
+import { Card } from "@astryxdesign/core/Card";
+import { Heading } from "@astryxdesign/core/Heading";
+import { HStack } from "@astryxdesign/core/HStack";
+import { Link } from "@astryxdesign/core/Link";
+import { Text } from "@astryxdesign/core/Text";
+import { VStack } from "@astryxdesign/core/VStack";
 import CampaignCard from "@/components/marketing/CampaignCard";
 import DeliverablesTable from "@/components/marketing/DeliverablesTable";
 import SetupNeeded from "@/components/marketing/SetupNeeded";
-import { EmptyState, Section } from "@/components/ui";
+import { CardGrid, EmptyState, PageIntro, RowList, Section } from "@/components/ui";
 import { requireModule } from "@/lib/auth";
 import { addDays, dateLabel, todayIn } from "@/lib/format";
 import { canEditMarketing, loadMarketing } from "@/lib/marketing";
@@ -29,52 +34,49 @@ export default async function WhatsOn() {
   const table = (list: typeof items) => <DeliverablesTable items={list} campaigns={campaigns} owners={owners} canEdit={canEdit} today={today} />;
 
   return (
-    <Stack gap="xl">
-      <div>
-        <Title order={1} size="h2">What’s on</Title>
-        <Text c="dimmed">Campaigns and events running now and coming up, and the work due this week.</Text>
-      </div>
+    <VStack gap={8}>
+      <PageIntro title="What’s on">Campaigns and events running now and coming up, and the work due this week.</PageIntro>
 
       {campaigns.length === 0 && (
         <EmptyState title="No campaigns yet">{canEdit ? "Add the first one with “New campaign”, for example Black Friday, with its dates and markets. Then add the banners, posts and emails it needs." : "Nothing has been planned yet."}</EmptyState>
       )}
 
       {live.length > 0 && (
-        <Stack gap="xs">
-          <Title order={2} size="h4">Happening now</Title>
-          <SimpleGrid cols={{ base: 1, sm: 2, lg: 3 }}>{live.map((c) => <CampaignCard key={c.id} campaign={c} items={items} today={today} />)}</SimpleGrid>
-        </Stack>
+        <VStack gap={3}>
+          <Heading level={2}>Happening now</Heading>
+          <CardGrid min={300}>{live.map((c) => <CampaignCard key={c.id} campaign={c} items={items} today={today} />)}</CardGrid>
+        </VStack>
       )}
 
       {upcoming.length > 0 && (
-        <Stack gap="xs">
-          <Title order={2} size="h4">Coming up</Title>
-          <SimpleGrid cols={{ base: 1, sm: 2, lg: 3 }}>{upcoming.map((c) => <CampaignCard key={c.id} campaign={c} items={items} today={today} />)}</SimpleGrid>
-        </Stack>
+        <VStack gap={3}>
+          <Heading level={2}>Coming up</Heading>
+          <CardGrid min={300}>{upcoming.map((c) => <CampaignCard key={c.id} campaign={c} items={items} today={today} />)}</CardGrid>
+        </VStack>
       )}
 
       {nextEmails.length > 0 && (
-        <Stack gap="xs">
-          <Group justify="space-between"><Title order={2} size="h4">Emails coming up</Title><Anchor component={Link} href="/marketing/emails" size="sm">Open the email plan</Anchor></Group>
-          <Paper withBorder radius="lg" p={0}>
-            {nextEmails.map((e, i) => (
-              <Group key={e.id} wrap="nowrap" gap="md" p="sm" style={{ borderTop: i ? "1px solid var(--mantine-color-default-border)" : undefined }}>
-                <Text fw={700} size="sm" w={96} style={{ flex: "none" }}>{dateLabel(e.send_on)}</Text>
-                <div style={{ minWidth: 0, flex: 1 }}>
-                  <Text size="sm" fw={600} c={e.name ? undefined : "dimmed"} truncate>{e.name || "No theme yet"}</Text>
-                  <Text size="xs" c="dimmed" truncate>{e.products.length ? e.products.map((p) => p.name).join(", ") : "No products yet"}</Text>
-                </div>
-                {!e.name && e.products.length === 0 && <Badge color="orange" variant="light" style={{ flex: "none" }}>Needs a theme</Badge>}
-              </Group>
+        <VStack gap={3}>
+          <HStack justify="between"><Heading level={2}>Emails coming up</Heading><Link href="/marketing/emails" size="sm">Open the email plan</Link></HStack>
+          <RowList>
+            {nextEmails.map((e) => (
+              <HStack key={e.id} wrap="nowrap" gap={4} padding={3}>
+                <div style={{ width: 96, flex: "none" }}><Text size="sm" weight="semibold">{dateLabel(e.send_on)}</Text></div>
+                <VStack gap={0}>
+                  <Text size="sm" weight="semibold" color={e.name ? "primary" : "secondary"} maxLines={1}>{e.name || "No theme yet"}</Text>
+                  <Text size="xsm" color="secondary" maxLines={1}>{e.products.length ? e.products.map((p) => p.name).join(", ") : "No products yet"}</Text>
+                </VStack>
+                {!e.name && e.products.length === 0 && <Badge label="Needs a theme" variant="orange" />}
+              </HStack>
             ))}
-          </Paper>
-        </Stack>
+          </RowList>
+        </VStack>
       )}
 
       {overdue.length > 0 && <Section title={`Overdue (${overdue.length})`} subtitle="Due date has passed and the work isn’t ready yet." flush>{table(overdue)}</Section>}
       {dueSoon.length > 0 && <Section title="Due in the next 7 days" flush>{table(dueSoon)}</Section>}
       {goingLive.length > 0 && <Section title="Going live in the next 7 days" flush>{table(goingLive)}</Section>}
-      {campaigns.length > 0 && !overdue.length && !dueSoon.length && !goingLive.length && <Text c="dimmed" size="sm">Nothing is due or going live in the next 7 days.</Text>}
-    </Stack>
+      {campaigns.length > 0 && !overdue.length && !dueSoon.length && !goingLive.length && <Text color="secondary" size="sm">Nothing is due or going live in the next 7 days.</Text>}
+    </VStack>
   );
 }

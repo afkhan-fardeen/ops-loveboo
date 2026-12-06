@@ -1,9 +1,18 @@
 "use client";
 import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Button, Checkbox, CheckboxGroup, Drawer, Group, Stack, Text, TextInput } from "@mantine/core";
-import { notifications } from "@mantine/notifications";
-import { IconCalendarPlus } from "@tabler/icons-react";
+import { CalendarPlus } from "lucide-react";
+import { Button } from "@astryxdesign/core/Button";
+import { CheckboxInput } from "@astryxdesign/core/CheckboxInput";
+import { Drawer, DrawerHeader } from "@astryxdesign/core/Drawer";
+import { HStack } from "@astryxdesign/core/HStack";
+import { Icon } from "@astryxdesign/core/Icon";
+import { Text } from "@astryxdesign/core/Text";
+import { VStack } from "@astryxdesign/core/VStack";
+import dlg from "@/components/dialog.module.css";
+import { useNotify } from "@/lib/notify";
+import { FormDate } from "../fields";
+import s from "../marketing.module.css";
 import { planEmails } from "@/app/(app)/marketing/actions";
 import { addDays } from "@/lib/format";
 import { WEEKDAYS, weekdayDates } from "@/lib/mkt";
@@ -16,6 +25,7 @@ export default function PlanAhead({ today, existingDates }: { today: string; exi
   const [to, setTo] = useState(addDays(today, 56));
   const [pending, start] = useTransition();
   const router = useRouter();
+  const notify = useNotify();
   const have = useMemo(() => new Set(existingDates), [existingDates]);
   const dates = useMemo(() => (from && to && to >= from && days.length ? weekdayDates(from, to, days.map(Number)) : []), [from, to, days]);
   const fresh = dates.filter((d) => !have.has(d));
@@ -25,28 +35,43 @@ export default function PlanAhead({ today, existingDates }: { today: string; exi
     const form = new FormData(e.currentTarget);
     start(async () => {
       const r = await planEmails(form);
-      notifications.show(r.ok ? { color: "brand", message: r.message, autoClose: 5000 } : { color: "red", title: "Couldn’t plan ahead", message: r.message, autoClose: 8000 });
+      notify.result(r);
       if (r.ok) { setOpen(false); router.refresh(); }
     });
   };
   return (
     <>
-      <Button variant="default" leftSection={<IconCalendarPlus size={16} />} onClick={() => setOpen(true)}>Plan ahead</Button>
-      <Drawer opened={open} onClose={() => setOpen(false)} position="right" size="md" zIndex={300} title={<Text fw={700}>Plan the emails ahead</Text>}>
-        <form onSubmit={submit}>
-          <Stack gap="md">
-            <Text size="sm" c="dimmed">Creates an empty email on each day you send, so the whole schedule is plotted. Then you or the team fill in the theme, products and copy. Days that already have an email are left alone.</Text>
-            <CheckboxGroup value={days} onChange={setDays} label="Send on">
-              <Group gap="md" mt={6}>{WEEKDAYS.map((d) => <Checkbox key={d.value} name="days" value={String(d.value)} label={d.short} />)}</Group>
-            </CheckboxGroup>
-            <Group grow>
-              <TextInput name="from" type="date" label="From" value={from} onChange={(e) => setFrom(e.currentTarget.value)} required />
-              <TextInput name="to" type="date" label="Until" value={to} onChange={(e) => setTo(e.currentTarget.value)} required />
-            </Group>
-            <Text size="sm" fw={500}>{fresh.length === 0 ? "Nothing new to add for these days." : `This will add ${fresh.length} email${fresh.length === 1 ? "" : "s"}${dates.length > fresh.length ? ` (${dates.length - fresh.length} already planned)` : ""}.`}</Text>
-            <Group justify="flex-end"><Button variant="default" onClick={() => setOpen(false)}>Cancel</Button><Button type="submit" loading={pending} disabled={fresh.length === 0}>Add emails</Button></Group>
-          </Stack>
-        </form>
+      <Button label="Plan ahead" variant="secondary" icon={<Icon icon={CalendarPlus} size="sm" />} onClick={() => setOpen(true)} />
+      <Drawer isOpen={open} onOpenChange={setOpen} label="Plan the emails ahead" width={440} padding={0} purpose="form">
+        <DrawerHeader title="Plan the emails ahead" onOpenChange={setOpen} />
+        <div className={dlg.drawerBody}>
+          {open && (
+            <form onSubmit={submit}>
+              <VStack gap={4}>
+                <Text size="sm" color="secondary">Creates an empty email on each day you send, so the whole schedule is plotted. Then you or the team fill in the theme, products and copy. Days that already have an email are left alone.</Text>
+                <VStack gap={2}>
+                  <Text size="sm" weight="medium">Send on</Text>
+                  {days.map((d) => <input key={d} type="hidden" name="days" value={d} />)}
+                  <HStack gap={4} wrap="wrap">
+                    {WEEKDAYS.map((d) => (
+                      <CheckboxInput key={d.value} label={d.short} value={days.includes(String(d.value))}
+                        onChange={(on) => setDays(on ? [...days, String(d.value)] : days.filter((x) => x !== String(d.value)))} />
+                    ))}
+                  </HStack>
+                </VStack>
+                <div className={s.grid2}>
+                  <FormDate name="from" label="From" isRequired defaultValue={from} onValue={setFrom} />
+                  <FormDate name="to" label="Until" isRequired defaultValue={to} onValue={setTo} />
+                </div>
+                <Text size="sm" weight="medium">{fresh.length === 0 ? "Nothing new to add for these days." : `This will add ${fresh.length} email${fresh.length === 1 ? "" : "s"}${dates.length > fresh.length ? ` (${dates.length - fresh.length} already planned)` : ""}.`}</Text>
+                <HStack justify="end" gap={2}>
+                  <Button label="Cancel" variant="ghost" onClick={() => setOpen(false)} />
+                  <Button label="Add emails" type="submit" isLoading={pending} isDisabled={fresh.length === 0} />
+                </HStack>
+              </VStack>
+            </form>
+          )}
+        </div>
       </Drawer>
     </>
   );

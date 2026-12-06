@@ -1,13 +1,30 @@
 "use client";
 import { useMemo, useState } from "react";
-import { Anchor, Avatar, Badge, Button, Drawer, Group, Paper, SegmentedControl, Select, Stack, Switch, Text, TextInput, Title } from "@mantine/core";
-import { IconFileText, IconLink, IconSearch } from "@tabler/icons-react";
+import { FileText, Link2 } from "lucide-react";
+import { Avatar } from "@astryxdesign/core/Avatar";
+import { Badge } from "@astryxdesign/core/Badge";
+import { Button } from "@astryxdesign/core/Button";
+import { Card } from "@astryxdesign/core/Card";
+import { Drawer, DrawerHeader } from "@astryxdesign/core/Drawer";
+import { Heading } from "@astryxdesign/core/Heading";
+import { HStack } from "@astryxdesign/core/HStack";
+import { Icon } from "@astryxdesign/core/Icon";
+import { Link } from "@astryxdesign/core/Link";
+import { SegmentedControl, SegmentedControlItem } from "@astryxdesign/core/SegmentedControl";
+import { Selector } from "@astryxdesign/core/Selector";
+import { Switch } from "@astryxdesign/core/Switch";
+import { Text } from "@astryxdesign/core/Text";
+import { TextInput } from "@astryxdesign/core/TextInput";
+import { VStack } from "@astryxdesign/core/VStack";
+import { DataTable, EmptyState } from "@/components/ui";
+import dlg from "@/components/dialog.module.css";
 import { addDays, dateLabel } from "@/lib/format";
 import { daysBetween, ownerName, productPlan, type Email, type Owner } from "@/lib/mkt";
 import { setEmailStatus } from "@/app/(app)/marketing/actions";
 import { StatusMenu } from "../Editors";
 import LinkChips from "../LinkChips";
 import { EmailEditor } from "./EmailEditor";
+import s from "../marketing.module.css";
 
 const weekStart = (d: string) => addDays(d, -new Date(`${d}T12:00:00Z`).getUTCDay());   // weeks run Sunday to Saturday, so a Sunday and the Thursday after it sit together
 const weekLabel = (start: string, today: string) => {
@@ -17,12 +34,12 @@ const weekLabel = (start: string, today: string) => {
 const isBlank = (e: Email) => !e.name && !e.subject && e.products.length === 0 && !e.copy;
 
 function Chips({ e, max = 5 }: { e: Email; max?: number }) {
-  if (e.products.length === 0) return <Text size="xs" c="dimmed">No products yet</Text>;
+  if (e.products.length === 0) return <Text size="xsm" color="secondary">No products yet</Text>;
   return (
-    <Group gap={6}>
-      {e.products.slice(0, max).map((p, i) => <Badge key={`${p.name}-${i}`} variant="light" color="teal" tt="none" size="md" title={p.note || undefined}>{p.name}</Badge>)}
-      {e.products.length > max && <Badge variant="outline" color="gray" tt="none" size="md">+{e.products.length - max} more</Badge>}
-    </Group>
+    <HStack gap={1} wrap="wrap">
+      {e.products.slice(0, max).map((p, i) => <Badge key={`${p.name}-${i}`} label={p.name} variant="teal" />)}
+      {e.products.length > max && <Badge label={`+${e.products.length - max} more`} />}
+    </HStack>
   );
 }
 
@@ -46,98 +63,118 @@ export default function EmailPlan({ emails, owners, canEdit, today }: { emails: 
   const needs = upcoming.filter(isBlank).length;
 
   return (
-    <Stack gap="md">
-      <Group gap="xs" wrap="wrap" align="flex-end">
-        <SegmentedControl value={tab} onChange={setTab} data={[{ value: "schedule", label: "Schedule" }, { value: "products", label: `Products (${products.length})` }]} />
-        {tab === "schedule" && <>
-          <TextInput size="xs" placeholder="Search" aria-label="Search" leftSection={<IconSearch size={14} />} value={q} onChange={(e) => setQ(e.currentTarget.value)} w={160} />
-          <Select size="xs" placeholder="All owners" aria-label="Owner" data={owners.map((o) => ({ value: o.id, label: o.name || o.email }))} value={owner} onChange={setOwner} clearable searchable w={150} />
-          <Switch size="sm" label="Show sent" checked={showPast} onChange={(e) => setShowPast(e.currentTarget.checked)} />
-        </>}
-        <Group gap={8} ml="auto">
-          <Badge variant="light" color="teal" size="lg">{upcoming.length} planned</Badge>
-          <Badge variant="light" color={needs ? "orange" : "gray"} size="lg">{needs} need a theme</Badge>
-        </Group>
-      </Group>
+    <VStack gap={4}>
+      <HStack gap={2} wrap="wrap" align="end" justify="between">
+        <HStack gap={2} wrap="wrap" align="end">
+          <SegmentedControl label="Email plan view" value={tab} onChange={setTab}>
+            <SegmentedControlItem value="schedule" label="Schedule" />
+            <SegmentedControlItem value="products" label={`Products (${products.length})`} />
+          </SegmentedControl>
+          {tab === "schedule" && <>
+            <TextInput label="Search" isLabelHidden placeholder="Search" startIcon="search" hasClear value={q} onChange={setQ} width={200} />
+            <Selector label="Owner" isLabelHidden placeholder="All owners" options={owners.map((o) => ({ value: o.id, label: o.name || o.email }))} value={owner} onChange={setOwner} hasClear hasSearch width={180} />
+            <Switch label="Show sent" value={showPast} onChange={setShowPast} />
+          </>}
+        </HStack>
+        <HStack gap={1.5}>
+          <Badge label={`${upcoming.length} planned`} variant="teal" />
+          <Badge label={`${needs} need a theme`} variant={needs ? "orange" : "neutral"} />
+        </HStack>
+      </HStack>
 
       {tab === "schedule" ? (
         weeks.length === 0
-          ? <Paper withBorder radius="lg" p="xl" ta="center"><Text fw={600}>No emails planned yet</Text><Text c="dimmed" size="sm" mt={4}>{canEdit ? "Press “Plan ahead” to lay out every Sunday and Thursday, then add the themes and products." : "Nothing has been planned yet."}</Text></Paper>
+          ? <EmptyState title="No emails planned yet">{canEdit ? "Press “Plan ahead” to lay out every Sunday and Thursday, then add the themes and products." : "Nothing has been planned yet."}</EmptyState>
           : weeks.map(([start, rows]) => (
-            <Stack key={start} gap={8}>
-              <Text size="xs" c="dimmed" tt="uppercase" fw={700} style={{ letterSpacing: 0.5 }}>{weekLabel(start, today)}</Text>
+            <VStack key={start} gap={2}>
+              <Text type="label" color="secondary">{weekLabel(start, today)}</Text>
               {rows.map((e) => {
                 const blank = isBlank(e), d = new Date(`${e.send_on}T12:00:00Z`);
                 return (
-                  <Paper key={e.id} withBorder radius="lg" p="md" shadow="xs" style={{ borderStyle: blank ? "dashed" : "solid", opacity: e.send_on < today ? 0.75 : 1 }}>
-                    <Group wrap="nowrap" align="flex-start" gap="md">
-                      <div style={{ width: 56, flex: "none", textAlign: "center", borderRadius: 12, padding: "6px 0", background: e.send_on === today ? "#006D68" : "var(--mantine-color-gray-light)", color: e.send_on === today ? "#fff" : undefined }}>
-                        <Text size="xs" fw={700} tt="uppercase" inherit>{d.toLocaleDateString("en-GB", { weekday: "short", timeZone: "UTC" })}</Text>
-                        <Text fz={22} fw={800} lh={1.1} inherit>{d.getUTCDate()}</Text>
-                        <Text size="xs" inherit>{d.toLocaleDateString("en-GB", { month: "short", timeZone: "UTC" })}</Text>
-                      </div>
-                      <Stack gap={6} style={{ flex: 1, minWidth: 0 }}>
-                        <Group justify="space-between" wrap="wrap" gap="xs">
-                          <div style={{ minWidth: 0 }}>
-                            <Text fw={700} size="md" c={e.name ? undefined : "dimmed"}>{e.name || "No theme yet"}</Text>
-                            {e.subject && <Text size="sm" c="dimmed" truncate>{e.subject}</Text>}
-                          </div>
-                          <Group gap="xs" wrap="nowrap">
-                            <StatusMenu item={e} canEdit={canEdit} change={setEmailStatus} />
-                            {canEdit ? <EmailEditor email={e} owners={owners} trigger={{ label: "Edit", size: "xs", icon: "pencil" }} /> : <Button size="xs" variant="default" onClick={() => setView(e)}>View</Button>}
-                          </Group>
-                        </Group>
-                        <Chips e={e} />
-                        <Group gap="md" c="dimmed">
-                          <Group gap={4}><IconFileText size={14} /><Text size="xs">{e.copy ? "Copy added" : "No copy yet"}</Text></Group>
-                          {e.links.length > 0 && <Group gap={4}><IconLink size={14} /><Text size="xs">{e.links.length} link{e.links.length === 1 ? "" : "s"}</Text></Group>}
-                          {e.owner_id && <Group gap={4}><Avatar size={18} radius="xl" color="brand">{ownerName(owners, e.owner_id)[0]?.toUpperCase()}</Avatar><Text size="xs">{ownerName(owners, e.owner_id)}</Text></Group>}
-                          {canEdit ? null : e.copy && <Anchor size="xs" component="button" type="button" onClick={() => setView(e)}>Read copy</Anchor>}
-                        </Group>
-                      </Stack>
-                    </Group>
-                  </Paper>
+                  <div key={e.id} className={`${blank ? s.dashed : ""} ${e.send_on < today ? s.past : ""}`}>
+                    <Card padding={4}>
+                      <HStack wrap="nowrap" align="start" gap={4}>
+                        <div className={`${s.weekDate} ${e.send_on === today ? s.weekDateToday : ""}`}>
+                          <Text size="xsm" weight="semibold" color="inherit">{d.toLocaleDateString("en-GB", { weekday: "short", timeZone: "UTC" })}</Text>
+                          <div><Text size="xl" weight="semibold" color="inherit">{d.getUTCDate()}</Text></div>
+                          <Text size="xsm" color="inherit">{d.toLocaleDateString("en-GB", { month: "short", timeZone: "UTC" })}</Text>
+                        </div>
+                        <div className={s.rowGrow}>
+                          <VStack gap={2}>
+                            <HStack justify="between" wrap="wrap" gap={2}>
+                              <VStack gap={0}>
+                                <Text weight="semibold" color={e.name ? "primary" : "secondary"}>{e.name || "No theme yet"}</Text>
+                                {e.subject && <Text size="sm" color="secondary" maxLines={1}>{e.subject}</Text>}
+                              </VStack>
+                              <HStack gap={2} wrap="nowrap">
+                                <StatusMenu item={e} canEdit={canEdit} change={setEmailStatus} />
+                                {canEdit
+                                  ? <EmailEditor email={e} owners={owners} trigger={{ label: "Edit", variant: "ghost", size: "sm", icon: "pencil" }} />
+                                  : <Button label="View" variant="ghost" size="sm" onClick={() => setView(e)} />}
+                              </HStack>
+                            </HStack>
+                            <Chips e={e} />
+                            <HStack gap={4} wrap="wrap">
+                              <HStack gap={1}><Icon icon={FileText} size="sm" color="secondary" /><Text size="xsm" color="secondary">{e.copy ? "Copy added" : "No copy yet"}</Text></HStack>
+                              {e.links.length > 0 && <HStack gap={1}><Icon icon={Link2} size="sm" color="secondary" /><Text size="xsm" color="secondary">{e.links.length} link{e.links.length === 1 ? "" : "s"}</Text></HStack>}
+                              {e.owner_id && <HStack gap={1}><Avatar name={ownerName(owners, e.owner_id)} size="xsm" tooltip={false} /><Text size="xsm" color="secondary">{ownerName(owners, e.owner_id)}</Text></HStack>}
+                              {!canEdit && e.copy && <Button label="Read copy" variant="ghost" size="sm" onClick={() => setView(e)} />}
+                            </HStack>
+                          </VStack>
+                        </div>
+                      </HStack>
+                    </Card>
+                  </div>
                 );
               })}
-            </Stack>
+            </VStack>
           ))
+      ) : products.length === 0 ? (
+        <EmptyState title="No products yet">Add products to an email when you edit it, and they show up here.</EmptyState>
       ) : (
-        <Paper withBorder radius="lg" p={0} style={{ overflowX: "auto" }}>
-          {products.length === 0 ? <Text c="dimmed" p="lg" ta="center">No products added to any email yet. Add them when you edit an email.</Text> : (
-            <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 560 }}>
-              <thead><tr style={{ textAlign: "left" }}>{["Product", "Planned on", "Next", "Last sent"].map((h) => <th key={h} style={{ padding: "10px 14px", fontSize: 12, textTransform: "uppercase", letterSpacing: 0.4, color: "var(--mantine-color-dimmed)", borderBottom: "1px solid var(--mantine-color-default-border)" }}>{h}</th>)}</tr></thead>
-              <tbody>
-                {products.map((p) => {
-                  const close = p.dates.some((d, i) => i > 0 && daysBetween(p.dates[i - 1], d) < 7);
-                  return (
-                    <tr key={p.key} style={{ borderBottom: "1px solid var(--mantine-color-default-border)" }}>
-                      <td style={{ padding: "10px 14px" }}><Text fw={600} size="sm">{p.url ? <Anchor href={p.url} target="_blank" rel="noopener noreferrer" inherit>{p.name}</Anchor> : p.name}</Text>{close && <Badge size="xs" color="orange" variant="light" mt={2}>twice within a week</Badge>}</td>
-                      <td style={{ padding: "10px 14px" }}><Group gap={4}>{p.dates.map((d) => <Badge key={d} variant={d < today ? "outline" : "light"} color={d < today ? "gray" : "teal"} size="sm" tt="none">{dateLabel(d)}</Badge>)}</Group></td>
-                      <td style={{ padding: "10px 14px", whiteSpace: "nowrap" }}><Text size="sm">{p.next ? dateLabel(p.next) : "—"}</Text></td>
-                      <td style={{ padding: "10px 14px", whiteSpace: "nowrap" }}><Text size="sm" c="dimmed">{p.last ? dateLabel(p.last) : "never"}</Text></td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          )}
-        </Paper>
+        <Card padding={0}>
+          <div className={s.scroll}>
+            <DataTable rows={products} rowKey={(p) => p.key} cols={[
+              { label: "Product", render: (p) => {
+                const close = p.dates.some((d, i) => i > 0 && daysBetween(p.dates[i - 1], d) < 7);
+                return (
+                  <VStack gap={0.5}>
+                    {p.url ? <Link href={p.url} target="_blank" rel="noopener noreferrer" size="sm">{p.name}</Link> : <Text size="sm" weight="semibold">{p.name}</Text>}
+                    {close && <div><Badge label="twice within a week" variant="orange" /></div>}
+                  </VStack>
+                );
+              } },
+              { label: "Planned on", render: (p) => <HStack gap={1} wrap="wrap">{p.dates.map((d) => <Badge key={d} label={dateLabel(d)} variant={d < today ? "neutral" : "teal"} />)}</HStack> },
+              { label: "Next", render: (p) => <Text size="sm">{p.next ? dateLabel(p.next) : "—"}</Text> },
+              { label: "Last sent", render: (p) => <Text size="sm" color="secondary">{p.last ? dateLabel(p.last) : "never"}</Text> },
+            ]} />
+          </div>
+        </Card>
       )}
 
-      <Drawer opened={!!view} onClose={() => setView(null)} position="right" size="md" zIndex={250} title={<Text fw={700}>{view ? `Email · ${dateLabel(view.send_on, true)}` : ""}</Text>}>
-        {view && (
-          <Stack gap="sm">
-            <Title order={3} size="h4">{view.name || "No theme yet"}</Title>
-            {view.subject && <Text size="sm"><b>Subject:</b> {view.subject}</Text>}
-            <Text size="sm">Owner: {ownerName(owners, view.owner_id)}</Text>
-            <Chips e={view} max={30} />
-            {view.products.some((p) => p.url || p.note) && <Stack gap={2}>{view.products.filter((p) => p.url || p.note).map((p, i) => <Text key={i} size="xs" c="dimmed">{p.name}{p.note ? `: ${p.note}` : ""}{p.url ? <> · <Anchor href={p.url} target="_blank" rel="noopener noreferrer" size="xs">link</Anchor></> : null}</Text>)}</Stack>}
-            {view.copy && <Paper withBorder p="sm" radius="md"><Text size="sm" style={{ whiteSpace: "pre-wrap" }}>{view.copy}</Text></Paper>}
-            {view.notes && <Text size="sm" c="dimmed" style={{ whiteSpace: "pre-wrap" }}>{view.notes}</Text>}
-            <LinkChips links={view.links} empty="No links." />
-          </Stack>
-        )}
+      <Drawer isOpen={!!view} onOpenChange={(o) => !o && setView(null)} label="Email" width={440} padding={0}>
+        <DrawerHeader title={view ? `Email · ${dateLabel(view.send_on, true)}` : ""} onOpenChange={(o) => !o && setView(null)} />
+        <div className={dlg.drawerBody}>
+          {view && (
+            <VStack gap={3}>
+              <Heading level={3}>{view.name || "No theme yet"}</Heading>
+              {view.subject && <Text size="sm"><Text weight="semibold">Subject:</Text> {view.subject}</Text>}
+              <Text size="sm">Owner: {ownerName(owners, view.owner_id)}</Text>
+              <Chips e={view} max={30} />
+              {view.products.some((p) => p.url || p.note) && (
+                <VStack gap={0.5}>
+                  {view.products.filter((p) => p.url || p.note).map((p, i) => (
+                    <Text key={i} size="xsm" color="secondary">{p.name}{p.note ? `: ${p.note}` : ""}{p.url ? <> · <Link href={p.url} target="_blank" rel="noopener noreferrer" size="xsm">link</Link></> : null}</Text>
+                  ))}
+                </VStack>
+              )}
+              {view.copy && <Card padding={3}><Text size="sm"><span className={s.pre}>{view.copy}</span></Text></Card>}
+              {view.notes && <Text size="sm" color="secondary"><span className={s.pre}>{view.notes}</span></Text>}
+              <LinkChips links={view.links} empty="No links." />
+            </VStack>
+          )}
+        </div>
       </Drawer>
-    </Stack>
+    </VStack>
   );
 }

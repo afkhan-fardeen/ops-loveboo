@@ -1,7 +1,9 @@
-import { Button, Group, Stack, Text, Title } from "@mantine/core";
+import { Button } from "@astryxdesign/core/Button";
+import { HStack } from "@astryxdesign/core/HStack";
+import { VStack } from "@astryxdesign/core/VStack";
 import DeliverablesTable from "@/components/marketing/DeliverablesTable";
 import SetupNeeded from "@/components/marketing/SetupNeeded";
-import { EmptyState } from "@/components/ui";
+import { EmptyState, PageIntro, Section } from "@/components/ui";
 import { requireModule } from "@/lib/auth";
 import { todayIn } from "@/lib/format";
 import { canEditMarketing, loadMarketing } from "@/lib/marketing";
@@ -25,19 +27,16 @@ export default async function Tasks({ searchParams }: { searchParams: Promise<{ 
   const href = (w: string, d: boolean) => `/marketing/tasks?${new URLSearchParams({ who: w, ...(d ? { done: "1" } : {}) })}`;
 
   return (
-    <Stack gap="lg">
-      <div>
-        <Title order={1} size="h2">{who === "me" ? "My tasks" : "Everyone’s tasks"}</Title>
-        <Text c="dimmed">Open deliverables, soonest first.{who === "me" ? " Only the ones where you are the owner." : ""}</Text>
-      </div>
-      <Group gap="xs">
-        <Button component="a" href={href("me", showDone)} size="xs" radius="xl" variant={who === "me" ? "filled" : "default"}>Mine ({scoped(false).length})</Button>
-        <Button component="a" href={href("all", showDone)} size="xs" radius="xl" variant={who === "all" ? "filled" : "default"}>Everyone ({scoped(true).length})</Button>
-        <Button component="a" href={href(who, !showDone)} size="xs" radius="xl" variant={showDone ? "filled" : "default"}>{showDone ? "Showing finished too" : "Include finished"}</Button>
-      </Group>
+    <VStack gap={6}>
+      <PageIntro title={who === "me" ? "My tasks" : "Everyone’s tasks"}>Open deliverables, soonest first.{who === "me" ? " Only the ones where you are the owner." : ""}</PageIntro>
+      <HStack gap={2} wrap="wrap">
+        <Button href={href("me", showDone)} size="sm" label={`Mine (${scoped(false).length})`} variant={who === "me" ? "primary" : "secondary"} />
+        <Button href={href("all", showDone)} size="sm" label={`Everyone (${scoped(true).length})`} variant={who === "all" ? "primary" : "secondary"} />
+        <Button href={href(who, !showDone)} size="sm" label={showDone ? "Showing finished too" : "Include finished"} variant={showDone ? "primary" : "secondary"} />
+      </HStack>
       {list.length === 0
         ? <EmptyState title={who === "me" ? "Nothing assigned to you" : "No tasks"}>{who === "me" ? "When a deliverable is assigned to you it shows up here." : "No deliverables match."}</EmptyState>
-        : <DeliverablesTable items={list} campaigns={campaigns} owners={owners} canEdit={canEditMarketing(user)} today={todayIn(TZ)} back={href(who, showDone)} />}
-    </Stack>
+        : <Section title={`${list.length} deliverable${list.length === 1 ? "" : "s"}`} flush><DeliverablesTable items={list} campaigns={campaigns} owners={owners} canEdit={canEditMarketing(user)} today={todayIn(TZ)} back={href(who, showDone)} /></Section>}
+    </VStack>
   );
 }

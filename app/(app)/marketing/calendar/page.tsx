@@ -1,6 +1,7 @@
-import { Stack, Text, Title } from "@mantine/core";
+import { VStack } from "@astryxdesign/core/VStack";
 import CalendarWorkspace from "@/components/marketing/calendar/CalendarWorkspace";
 import SetupNeeded from "@/components/marketing/SetupNeeded";
+import { PageIntro } from "@/components/ui";
 import { requireModule } from "@/lib/auth";
 import { todayIn } from "@/lib/format";
 import { canEditMarketing, loadMarketing } from "@/lib/marketing";
@@ -14,12 +15,9 @@ export default async function CalendarPage() {
   const { campaigns, items, emails, owners, missing } = await loadMarketing();
   if (missing) return <SetupNeeded />;
   return (
-    <Stack gap="md">
-      <div>
-        <Title order={1} size="h2">Calendar</Title>
-        <Text c="dimmed">Plan campaigns, events and deliverables. Switch between Month, Week, Agenda, Timeline, Board and Year.</Text>
-      </div>
+    <VStack gap={4}>
+      <PageIntro title="Calendar">Plan campaigns, events and deliverables. Switch between Month, Week, Agenda, Timeline, Board and Year.</PageIntro>
       <CalendarWorkspace campaigns={campaigns} items={items} emails={emails} owners={owners} canEdit={canEditMarketing(user)} today={todayIn(TZ)} />
-    </Stack>
+    </VStack>
   );
 }
