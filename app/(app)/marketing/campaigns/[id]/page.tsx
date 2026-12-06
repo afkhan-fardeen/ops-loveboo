@@ -1,11 +1,10 @@
 import { notFound } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { Badge } from "@astryxdesign/core/Badge";
 import { Card } from "@astryxdesign/core/Card";
 import { Heading } from "@astryxdesign/core/Heading";
 import { HStack } from "@astryxdesign/core/HStack";
-import { Icon } from "@astryxdesign/core/Icon";
+import { NIcon } from "@/components/NIcon";
 import { ProgressBar } from "@astryxdesign/core/ProgressBar";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
@@ -44,7 +43,7 @@ export default async function CampaignPage({ params }: { params: Promise<{ id: s
 
   return (
     <VStack gap={6}>
-      <Link href="/marketing" className={s.back}><Icon icon={ArrowLeft} size="sm" /><Text size="sm" color="secondary">What’s on</Text></Link>
+      <Link href="/marketing" className={s.back}><NIcon name="ArrowLeft" size="sm" /><Text size="sm" color="secondary">What’s on</Text></Link>
 
       <Card padding={0}>
         <div className={s.barLg} style={{ background: c.colour }} />
@@ -73,7 +72,8 @@ export default async function CampaignPage({ params }: { params: Promise<{ id: s
           {mine.length > 0 && (
             <VStack gap={1}>
               <Caption>Progress</Caption>
-              <ProgressBar label="Deliverables ready" value={(ready / mine.length) * 100} hasValueLabel formatValueLabel={() => `${ready} of ${mine.length} deliverables ready`} />
+              <Text size="sm">{ready} of {mine.length} deliverables ready</Text>
+              <ProgressBar label="Deliverables ready" isLabelHidden value={(ready / mine.length) * 100} />
             </VStack>
           )}
         </VStack>

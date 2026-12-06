@@ -1,10 +1,9 @@
 import { Badge } from "@astryxdesign/core/Badge";
 import { Banner } from "@astryxdesign/core/Banner";
 import { HStack } from "@astryxdesign/core/HStack";
-import { Icon } from "@astryxdesign/core/Icon";
+import { NIcon } from "@/components/NIcon";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { CircleAlert, CircleCheck, CircleX } from "lucide-react";
 import RunCheckButton from "@/components/RunCheckButton";
 import { DataTable, PageHeader, RowList, Section } from "@/components/ui";
 import { requireAdmin } from "@/lib/auth";
@@ -15,7 +14,7 @@ export const metadata = { title: "System health" };
 export const dynamic = "force-dynamic";
 
 const BANNER: Record<Status, "success" | "warning" | "error"> = { ok: "success", warn: "warning", bad: "error" };
-const ICON = { ok: CircleCheck, warn: CircleAlert, bad: CircleX };
+const ICON = { ok: "CircleCheck", warn: "CircleAlert", bad: "CircleX" } as const;
 const ICON_COLOR = { ok: "success", warn: "warning", bad: "error" } as const;
 const HEADLINE: Record<Status, string> = { ok: "Everything is working", warn: "Working, with something to check", bad: "Something needs attention" };
 const OUTCOME: Record<string, "success" | "info" | "neutral" | "purple" | "error"> = { emailed: "success", loaded: "info", skipped: "neutral", manual: "purple", error: "error" };
@@ -36,7 +35,7 @@ export default async function Health() {
       <RowList>
         {checks.map((c) => (
           <HStack key={c.label} gap={3} padding={3} vAlign="start" wrap="nowrap">
-            <Icon icon={ICON[c.status]} color={ICON_COLOR[c.status]} label={c.status === "ok" ? "OK" : c.status === "warn" ? "Warning" : "Problem"} />
+            <NIcon name={ICON[c.status]} color={ICON_COLOR[c.status]} label={c.status === "ok" ? "OK" : c.status === "warn" ? "Warning" : "Problem"} />
             <VStack gap={0.5}>
               <Text weight="semibold" size="sm">{c.label}</Text>
               <Text size="sm" color="secondary">{c.detail}</Text>

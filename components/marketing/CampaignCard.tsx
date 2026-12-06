@@ -32,7 +32,7 @@ export default function CampaignCard({ campaign: c, items, today }: { campaign: 
         </HStack>
         {c.offer && <Text size="sm" weight="medium">{c.offer}</Text>}
         {mine.length > 0
-          ? <ProgressBar label="Deliverables ready" value={(ready / mine.length) * 100} hasValueLabel formatValueLabel={() => `${ready} of ${mine.length} ready`} />
+          ? <VStack gap={1}><Text size="xsm" color="secondary">{ready} of {mine.length} ready</Text><ProgressBar label="Deliverables ready" isLabelHidden value={(ready / mine.length) * 100} /></VStack>
           : <Text size="xsm" color="secondary">No deliverables yet</Text>}
       </VStack>
     </ClickableCard>

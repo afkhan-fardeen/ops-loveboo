@@ -1,12 +1,11 @@
 import type { ReactNode } from "react";
 import { Card } from "@astryxdesign/core/Card";
 import { Heading } from "@astryxdesign/core/Heading";
-import { Icon } from "@astryxdesign/core/Icon";
+import { NIcon } from "./NIcon";
 import { Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow } from "@astryxdesign/core/Table";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { HStack } from "@astryxdesign/core/HStack";
-import { Inbox } from "lucide-react";
 import s from "./ui.module.css";
 
 /** Page title with an optional line above it and actions on the right. */
@@ -99,7 +98,7 @@ export function EmptyState({ title, children }: { title: string; children?: Reac
   return (
     <Card padding={0}>
       <div className={s.empty}>
-        <Icon icon={Inbox} size="lg" color="secondary" />
+        <NIcon name="Inbox" size="lg" color="secondary" />
         <Heading level={3}>{title}</Heading>
         {children && <div className={s.emptyText}><Text color="secondary">{children}</Text></div>}
       </div>

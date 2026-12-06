@@ -2,10 +2,9 @@ import { Badge } from "@astryxdesign/core/Badge";
 import { Banner } from "@astryxdesign/core/Banner";
 import { Button } from "@astryxdesign/core/Button";
 import { HStack } from "@astryxdesign/core/HStack";
-import { Icon } from "@astryxdesign/core/Icon";
+import { NIcon } from "@/components/NIcon";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { MailPlus, Send } from "lucide-react";
 import ActionButton from "@/components/ActionButton";
 import EventSettingsForm from "@/components/EventSettingsForm";
 import { DataTable, EmptyState, Kpi, KpiGrid, PageHeader, Section } from "@/components/ui";
@@ -56,8 +55,8 @@ export default async function Events({ searchParams }: { searchParams: Promise<{
   return (
     <>
       <PageHeader eyebrow={`Events · ${dates}`} title={event.name}>
-        {admin && <ActionButton action={sendTestEmail} icon={<Icon icon={Send} size="sm" />} label="Send test email to me" />}
-        {admin && <ActionButton action={retryFailed} icon={<Icon icon={MailPlus} size="sm" />} label="Retry unsent emails" />}
+        {admin && <ActionButton action={sendTestEmail} icon={<NIcon name="Send" size="sm" />} label="Send test email to me" />}
+        {admin && <ActionButton action={retryFailed} icon={<NIcon name="MailPlus" size="sm" />} label="Retry unsent emails" />}
       </PageHeader>
 
       {total === 0 && (
