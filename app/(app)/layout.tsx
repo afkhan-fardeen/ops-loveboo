@@ -1,7 +1,5 @@
 import { cookies } from "next/headers";
-import { IconLogout } from "@tabler/icons-react";
 import AppFrame from "@/components/AppFrame";
-import SubmitButton from "@/components/SubmitButton";
 import { requireUser } from "@/lib/auth";
 import { signOut } from "./actions";
 
@@ -17,10 +15,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       showEvents={user.modules.includes("events")}
       showMarketing={user.modules.includes("marketing")}
       who={user.name || user.email}
-      email={user.email}
       initialCollapsed={collapsed}
-      signOut={<form action={signOut}><SubmitButton variant="light" color="red" fullWidth leftSection={<IconLogout size={16} />}>Sign out</SubmitButton></form>}
-      signOutCompact={<form action={signOut}><SubmitButton variant="subtle" color="red" px={8} aria-label="Sign out"><IconLogout size={18} /></SubmitButton></form>}
+      signOut={signOut}
     >
       {children}
     </AppFrame>

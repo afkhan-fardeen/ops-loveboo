@@ -1,11 +1,13 @@
 "use client";
 import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { ActionIcon, Button, Group, Loader } from "@mantine/core";
-import { DatePickerInput } from "@mantine/dates";
-import { useHotkeys } from "@mantine/hooks";
+import { Button } from "@astryxdesign/core/Button";
+import { DateInput } from "@astryxdesign/core/DateInput";
+import { HStack } from "@astryxdesign/core/HStack";
+import { Icon } from "@astryxdesign/core/Icon";
+import { IconButton } from "@astryxdesign/core/IconButton";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { startProgress } from "@/lib/progress";
-import { IconCalendar, IconChevronLeft, IconChevronRight } from "@tabler/icons-react";
 
 const shift = (iso: string, n: number) => {
   const d = new Date(`${iso}T12:00:00Z`);
@@ -23,18 +25,25 @@ export default function DateSwitcher({ value: current, min, max }: { value: stri
   const canPrev = prev >= min, canNext = next <= max;
 
   const go = (d: string) => { startProgress(); setValue(d); start(() => router.push(d === max ? "/reports/daily-sales" : `/reports/daily-sales?date=${d}`)); };
-  useHotkeys([["ArrowLeft", () => canPrev && go(prev)], ["ArrowRight", () => canNext && go(next)]]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement | null;
+      if (t && (t.closest("input, textarea, select, [contenteditable], [role=dialog]") || e.metaKey || e.ctrlKey || e.altKey)) return;
+      if (e.key === "ArrowLeft" && canPrev) go(prev);
+      if (e.key === "ArrowRight" && canNext) go(next);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
 
   return (
-    <Group gap={6} wrap="nowrap">
-      <ActionIcon variant="default" size="lg" aria-label="Previous day" disabled={!canPrev} onClick={() => go(prev)}><IconChevronLeft size={18} /></ActionIcon>
-      <DatePickerInput
-        aria-label="Report date" value={value} minDate={min} maxDate={max} valueFormat="ddd D MMM YYYY" w={176}
-        leftSection={<IconCalendar size={16} />} rightSection={pending ? <Loader size={14} /> : undefined}
-        onChange={(d) => d && go(d)} popoverProps={{ withinPortal: true }}
-      />
-      <ActionIcon variant="default" size="lg" aria-label="Next day" disabled={!canNext} onClick={() => go(next)}><IconChevronRight size={18} /></ActionIcon>
-      {value !== max && <Button variant="light" size="sm" onClick={() => go(max)} visibleFrom="xs">Latest</Button>}
-    </Group>
+    <HStack gap={1}>
+      <IconButton label="Previous day" icon={<Icon icon={ChevronLeft} />} isDisabled={!canPrev} onClick={() => go(prev)} />
+      <DateInput label="Report date" isLabelHidden value={value as never} min={min as never} max={max as never} isLoading={pending} width={190}
+        onChange={(d) => d && go(d)} />
+      <IconButton label="Next day" icon={<Icon icon={ChevronRight} />} isDisabled={!canNext} onClick={() => go(next)} />
+      {value !== max && <Button label="Latest" variant="secondary" onClick={() => go(max)} />}
+    </HStack>
   );
 }

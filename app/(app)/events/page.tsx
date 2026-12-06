@@ -1,8 +1,14 @@
-import { Alert, Badge, Button, Checkbox, Group, Paper, SimpleGrid, Stack, Text, Textarea, TextInput } from "@mantine/core";
-import { IconAlertTriangle, IconMailForward, IconSend } from "@tabler/icons-react";
+import { Badge } from "@astryxdesign/core/Badge";
+import { Banner } from "@astryxdesign/core/Banner";
+import { Button } from "@astryxdesign/core/Button";
+import { HStack } from "@astryxdesign/core/HStack";
+import { Icon } from "@astryxdesign/core/Icon";
+import { Text } from "@astryxdesign/core/Text";
+import { VStack } from "@astryxdesign/core/VStack";
+import { MailPlus, Send } from "lucide-react";
 import ActionButton from "@/components/ActionButton";
-import SubmitButton from "@/components/SubmitButton";
-import { DataTable, EmptyState, Kpi, PageHeader, Section } from "@/components/ui";
+import EventSettingsForm from "@/components/EventSettingsForm";
+import { DataTable, EmptyState, Kpi, KpiGrid, PageHeader, Section } from "@/components/ui";
 import { requireModule } from "@/lib/auth";
 import { ago, clock } from "@/lib/health";
 import { int } from "@/lib/format";
@@ -15,9 +21,9 @@ export const dynamic = "force-dynamic";
 
 type Reg = { id: number; first_name: string; last_name: string | null; email: string; phone: string | null; prize: string | null; registered_at: string; source: string | null; email_status: string; email_error: string | null; email_attempts: number };
 
-const STATUS: Record<string, { label: string; color: string }> = {
-  sent: { label: "Sent", color: "teal" }, pending: { label: "Waiting", color: "yellow" }, sending: { label: "Sending", color: "blue" },
-  failed: { label: "Failed", color: "red" }, skipped: { label: "Off", color: "gray" },
+const STATUS: Record<string, { label: string; variant: "success" | "warning" | "info" | "error" | "neutral" }> = {
+  sent: { label: "Sent", variant: "success" }, pending: { label: "Waiting", variant: "warning" }, sending: { label: "Sending", variant: "info" },
+  failed: { label: "Failed", variant: "error" }, skipped: { label: "Off", variant: "neutral" },
 };
 
 export default async function Events({ searchParams }: { searchParams: Promise<{ type?: string }> }) {
@@ -48,55 +54,53 @@ export default async function Events({ searchParams }: { searchParams: Promise<{
   const dates = event.starts_on ? `${event.starts_on}${event.ends_on ? ` → ${event.ends_on}` : ""}` : "dates not set";
 
   return (
-    <Stack gap="lg">
+    <>
       <PageHeader eyebrow={`Events · ${dates}`} title={event.name}>
-        {admin && <ActionButton action={sendTestEmail} icon={<IconSend size={16} />}>Send test email to me</ActionButton>}
-        {admin && <ActionButton action={retryFailed} icon={<IconMailForward size={16} />}>Retry unsent emails</ActionButton>}
+        {admin && <ActionButton action={sendTestEmail} icon={<Icon icon={Send} size="sm" />} label="Send test email to me" />}
+        {admin && <ActionButton action={retryFailed} icon={<Icon icon={MailPlus} size="sm" />} label="Retry unsent emails" />}
       </PageHeader>
 
       {total === 0 && (
-        <Alert color="yellow" icon={<IconAlertTriangle size={20} />} title="No registrations have reached the portal yet" variant="light">
-          Signups are saved on the registration site and copied here by a database trigger. If guests have registered but nothing shows, the trigger isn’t reaching this portal.
-        </Alert>
+        <Banner status="warning" title="No registrations have reached the portal yet" collapsible={false}
+          description="Signups are saved on the registration site and copied here by a database trigger. If guests have registered but nothing shows, the trigger isn’t reaching this portal." />
       )}
       {trouble > 0 && (
-        <Alert color="red" icon={<IconAlertTriangle size={20} />} title={`${trouble} guest email${trouble === 1 ? " is" : "s are"} not sent yet`} variant="light">
-          Failed emails are retried automatically by the scheduler (up to 5 times). {admin ? "Use “Retry unsent emails” to try again now." : "An admin can retry them."}
-        </Alert>
+        <Banner status="error" title={`${trouble} guest email${trouble === 1 ? " is" : "s are"} not sent yet`} collapsible={false}
+          description={`Failed emails are retried automatically by the scheduler (up to 5 times). ${admin ? "Use “Retry unsent emails” to try again now." : "An admin can retry them."}`} />
       )}
 
-      <SimpleGrid cols={{ base: 2, sm: 4 }}>
+      <KpiGrid cols={4} colsSmall={2}>
         <Kpi label="Registrations" value={int(total)} note={latest ? `Latest ${ago(latest)}` : "None yet"} />
         <Kpi label="Spin & win" value={int(spinCount)} note={`${int(winners)} won a gift`} />
         <Kpi label="QR code" value={int(qrCount)} note="got the discount code" />
         <Kpi label="Emails sent" value={int(sent)} note={trouble ? `${int(trouble)} waiting / failed` : "none waiting"} />
-      </SimpleGrid>
+      </KpiGrid>
 
       {gifts.length > 0 && (
         <Section title="Gifts given" subtitle="How many of each gift has been won (Spin & win only)." flush>
-          <DataTable minWidth={320} rows={gifts} rowKey={(g) => g[0]} cols={[
-            { label: "Gift", render: (g) => <Text size="sm" fw={600}>{g[0]}</Text> },
+          <DataTable rows={gifts} rowKey={(g) => g[0]} cols={[
+            { label: "Gift", render: (g) => <Text size="sm" weight="semibold">{g[0]}</Text> },
             { label: "Won", align: "right", render: (g) => <Text size="sm">{int(g[1])}</Text> },
           ]} />
         </Section>
       )}
 
-      <Group gap="xs">
+      <HStack gap={2} wrap="wrap">
         {[["all", `All (${int(total)})`], ["spin", `Spin & win (${int(spinCount)})`], ["qr", `QR code (${int(qrCount)})`]].map(([key, label]) => (
-          <Button key={key} component="a" href={key === "all" ? "/events" : `/events?type=${key}`} size="xs" radius="xl" variant={type === key ? "filled" : "default"}>{label}</Button>
+          <Button key={key} href={key === "all" ? "/events" : `/events?type=${key}`} size="sm" label={label} variant={type === key ? "primary" : "secondary"} />
         ))}
-      </Group>
+      </HStack>
 
       <Section title="Registrations" subtitle="Newest first (latest 300). Times are Bahrain time." flush>
-        {regs.length === 0 ? <Text c="dimmed" p="md">Nothing here yet.</Text> : (
-          <DataTable minWidth={680} rows={regs} rowKey={(r) => String(r.id)} cols={[
-            { label: "Guest", render: (r) => <div><Text size="sm" fw={600}>{[r.first_name, r.last_name].filter(Boolean).join(" ") || "—"}</Text><Text size="xs" c="dimmed">{r.email}</Text></div> },
-            { label: "Signed up via", render: (r) => { const o = outcomeOf(r); return <Badge variant="light" color={o.type === "qr" ? "grape" : "teal"}>{o.typeLabel}</Badge>; } },
-            { label: "Got", render: (r) => { const o = outcomeOf(r); return o.kind === "gift" ? <Badge variant="filled">{o.label}</Badge> : <Text size="sm" c="dimmed">{o.label}</Text>; } },
-            { label: "Registered", hideBelow: "sm", render: (r) => <Text size="sm">{clock(r.registered_at)}</Text> },
+        {regs.length === 0 ? <Text color="secondary" display="block">Nothing here yet.</Text> : (
+          <DataTable rows={regs} rowKey={(r) => String(r.id)} cols={[
+            { label: "Guest", render: (r) => <VStack gap={0}><Text size="sm" weight="semibold">{[r.first_name, r.last_name].filter(Boolean).join(" ") || "—"}</Text><Text size="xsm" color="secondary">{r.email}</Text></VStack> },
+            { label: "Signed up via", render: (r) => { const o = outcomeOf(r); return <Badge label={o.typeLabel} variant={o.type === "qr" ? "purple" : "teal"} />; } },
+            { label: "Got", render: (r) => { const o = outcomeOf(r); return o.kind === "gift" ? <Badge label={o.label} variant="info" /> : <Text size="sm" color="secondary">{o.label}</Text>; } },
+            { label: "Registered", render: (r) => <Text size="sm">{clock(r.registered_at)}</Text> },
             { label: "Email", render: (r) => {
-              const s = STATUS[r.email_status] ?? { label: r.email_status, color: "gray" };
-              return <div><Badge variant="light" color={s.color}>{s.label}</Badge>{r.email_error && <Text size="xs" c="red" mt={2}>{r.email_error}</Text>}</div>;
+              const st = STATUS[r.email_status] ?? { label: r.email_status, variant: "neutral" as const };
+              return <VStack gap={0.5}><Badge label={st.label} variant={st.variant} />{r.email_error && <Text size="xsm" color="secondary">{r.email_error}</Text>}</VStack>;
             } },
           ]} />
         )}
@@ -104,21 +108,9 @@ export default async function Events({ searchParams }: { searchParams: Promise<{
 
       {admin && (
         <Section title="Event and email settings" subtitle="The collection text appears in the winner email. Registrations are matched to the event by their date.">
-          <form action={saveEvent}>
-            <input type="hidden" name="id" value={event.id} />
-            <Stack gap="md" maw={560}>
-              <Group grow align="flex-start">
-                <TextInput type="date" name="starts_on" label="Starts" defaultValue={event.starts_on ?? ""} />
-                <TextInput type="date" name="ends_on" label="Ends" defaultValue={event.ends_on ?? ""} />
-              </Group>
-              <Textarea name="collection_text" label="How to collect (winner email)" autosize minRows={3} maxLength={600} defaultValue={event.collection_text}
-                placeholder="Collect your gift at the Love Boo booth (Hall 3, Booth 12) any day of the expo, 10am–8pm." description="If empty: “Show this email at the Love Boo booth to collect your gift.”" />
-              <Checkbox name="email_enabled" label="Email guests when they register" defaultChecked={event.email_enabled} />
-              <Paper><SubmitButton>Save</SubmitButton></Paper>
-            </Stack>
-          </form>
+          <EventSettingsForm action={saveEvent} event={{ id: String(event.id), starts_on: event.starts_on ?? "", ends_on: event.ends_on ?? "", collection_text: event.collection_text ?? "", email_enabled: !!event.email_enabled }} />
         </Section>
       )}
-    </Stack>
+    </>
   );
 }

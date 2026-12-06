@@ -1,32 +1,46 @@
 "use client";
 import { useRef, useState, type ReactNode } from "react";
 import { useFormStatus } from "react-dom";
-import { Button, type ButtonProps, Group, Modal, Text } from "@mantine/core";
+import { AlertDialog } from "@astryxdesign/core/AlertDialog";
+import { Button, type ButtonProps } from "@astryxdesign/core/Button";
 
-type Props = { children: ReactNode; confirm?: string; confirmTitle?: string; confirmLabel?: string } & ButtonProps;
+type Props = {
+  label: string;
+  variant?: ButtonProps["variant"];
+  size?: ButtonProps["size"];
+  width?: ButtonProps["width"];
+  icon?: ReactNode;
+  /** Ask first. The form is submitted only after the person confirms. */
+  confirm?: string;
+  confirmTitle?: string;
+  confirmLabel?: string;
+};
 
 /**
  * Submit button that shows a spinner while its form action runs.
- * With `confirm`, it first opens a dialog (in place of the browser's plain popup) and submits the form on Confirm.
+ * With `confirm`, it first opens a dialog and submits the form on Confirm.
  */
-export default function SubmitButton({ children, confirm, confirmTitle, confirmLabel, ...props }: Props) {
+export default function SubmitButton({ label, variant = "primary", size, width, icon, confirm, confirmTitle, confirmLabel }: Props) {
   const { pending } = useFormStatus();
   const [open, setOpen] = useState(false);
   const form = useRef<HTMLFormElement | null>(null);
 
-  if (!confirm) return <Button type="submit" loading={pending} {...props}>{children}</Button>;
+  if (!confirm) return <Button type="submit" label={label} variant={variant} size={size} width={width} icon={icon} isLoading={pending} />;
 
-  const danger = props.color === "red";
+  const danger = variant === "destructive";
   return (
     <>
-      <Button type="button" loading={pending} onClick={(e) => { form.current = e.currentTarget.form; setOpen(true); }} {...props}>{children}</Button>
-      <Modal opened={open} onClose={() => setOpen(false)} title={<Text fw={600}>{confirmTitle ?? (danger ? "Are you sure?" : "Please confirm")}</Text>} centered size="sm" zIndex={400}>
-        <Text size="sm" style={{ whiteSpace: "pre-line" }}>{confirm}</Text>
-        <Group justify="flex-end" mt="lg" gap="xs">
-          <Button variant="default" onClick={() => setOpen(false)}>Cancel</Button>
-          <Button color={danger ? "red" : undefined} data-autofocus onClick={() => { setOpen(false); form.current?.requestSubmit(); }}>{confirmLabel ?? (danger ? "Delete" : "Confirm")}</Button>
-        </Group>
-      </Modal>
+      <Button type="button" label={label} variant={variant} size={size} width={width} icon={icon} isLoading={pending}
+        onClick={(e) => { form.current = e.currentTarget.form; setOpen(true); }} />
+      <AlertDialog
+        isOpen={open}
+        onOpenChange={setOpen}
+        title={confirmTitle ?? (danger ? "Are you sure?" : "Please confirm")}
+        description={confirm}
+        actionLabel={confirmLabel ?? (danger ? "Delete" : "Confirm")}
+        actionVariant={danger ? "destructive" : "primary"}
+        onAction={() => { setOpen(false); form.current?.requestSubmit(); }}
+      />
     </>
   );
 }

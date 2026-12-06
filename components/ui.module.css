@@ -1,0 +1,14 @@
+.header { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: var(--spacing-3); }
+.headerText { min-width: 0; }
+.cardGrid { display: grid; gap: var(--spacing-4); grid-template-columns: repeat(auto-fill, minmax(var(--min, 260px), 1fr)); }
+.kpis { display: grid; gap: var(--spacing-3); grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)); }
+@media (max-width: 47.99em) { .kpis { grid-template-columns: repeat(var(--cols-sm, 2), minmax(0, 1fr)); } }
+.sectionHead { padding: var(--spacing-4) var(--spacing-4) var(--spacing-2); }
+.sectionBody { padding: var(--spacing-4); }
+.right { text-align: end; font-variant-numeric: tabular-nums; }
+.tableWrap { overflow-x: auto; }
+.empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--spacing-2); padding: var(--spacing-8) var(--spacing-4); }
+.emptyText { max-width: 420px; }
+.rowList > * + * { border-top: 1px solid var(--color-border); }
+.nowrap { white-space: nowrap; }
+.num { font-variant-numeric: tabular-nums; }

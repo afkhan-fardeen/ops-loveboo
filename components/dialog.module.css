@@ -1,0 +1,3 @@
+.body { padding: var(--spacing-4) var(--spacing-5); }
+.footer { padding: var(--spacing-3) var(--spacing-5) var(--spacing-4); }
+.drawerBody { padding: var(--spacing-4) var(--spacing-5) var(--spacing-6); }

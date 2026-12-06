@@ -1,8 +1,17 @@
 "use client";
-import { useState, useTransition } from "react";
-import { Alert, Button, Group, Modal, SegmentedControl, Stack, Text, Textarea } from "@mantine/core";
-import { notifications } from "@mantine/notifications";
-import { IconAlertCircle, IconAlertTriangle, IconCheck, IconSend } from "@tabler/icons-react";
+import { useState } from "react";
+import { Banner } from "@astryxdesign/core/Banner";
+import { Button } from "@astryxdesign/core/Button";
+import { Dialog, DialogHeader } from "@astryxdesign/core/Dialog";
+import { HStack } from "@astryxdesign/core/HStack";
+import { Icon } from "@astryxdesign/core/Icon";
+import { SegmentedControl, SegmentedControlItem } from "@astryxdesign/core/SegmentedControl";
+import { Text } from "@astryxdesign/core/Text";
+import { TextArea } from "@astryxdesign/core/TextArea";
+import { VStack } from "@astryxdesign/core/VStack";
+import { Send } from "lucide-react";
+import { useNotify } from "@/lib/notify";
+import s from "./dialog.module.css";
 
 type Result = { ok: boolean; message: string };
 
@@ -13,46 +22,54 @@ export default function SendEmailDialog({ date, label, recipients, action }: {
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState("recipients");
   const [to, setTo] = useState("");
-  const [pending, start] = useTransition();
+  const [sending, setSending] = useState(false);
+  const notify = useNotify();
 
-  const send = () => start(async () => {
+  const send = async () => {
+    setSending(true);
     const fd = new FormData();
     fd.set("date", date); fd.set("mode", mode); fd.set("to", to);
-    const r = await action(fd);
-    notifications.show(r.ok
-      ? { color: "brand", title: "Email sent", message: r.message, icon: <IconCheck size={18} />, autoClose: 6000 }
-      : { color: "red", title: "Couldn’t send", message: r.message, icon: <IconAlertCircle size={18} />, autoClose: 9000 });
+    const r = await action(fd).catch(() => ({ ok: false, message: "Couldn’t reach the server." }));
+    setSending(false);
+    notify.result(r);
     if (r.ok) { setOpen(false); setTo(""); }
-  });
+  };
 
   return (
     <>
-      <Button leftSection={<IconSend size={16} />} onClick={() => setOpen(true)}>Send email now</Button>
-      <Modal opened={open} onClose={() => !pending && setOpen(false)} centered size="md" zIndex={400} title={<Text fw={600}>Send the report for {label}</Text>}>
-        <Stack gap="md">
-          <SegmentedControl fullWidth value={mode} onChange={setMode} data={[{ value: "recipients", label: "Current recipients" }, { value: "custom", label: "Someone else" }]} />
+      <Button label="Send email now" icon={<Icon icon={Send} size="sm" />} onClick={() => setOpen(true)} />
+      <Dialog isOpen={open} onOpenChange={(o) => !sending && setOpen(o)} width={480} padding={0} purpose="form">
+        <DialogHeader title={`Send the report for ${label}`} onOpenChange={(o) => !sending && setOpen(o)} />
+        <div className={s.body}>
+          <VStack gap={4}>
+            <SegmentedControl label="Who to send to" value={mode} onChange={setMode} layout="fill">
+              <SegmentedControlItem value="recipients" label="Current recipients" />
+              <SegmentedControlItem value="custom" label="Someone else" />
+            </SegmentedControl>
 
-          {mode === "recipients" ? (
-            recipients.length === 0 ? (
-              <Alert color="yellow" icon={<IconAlertTriangle size={16} />}>There are no active recipients. Add some in Email settings, or choose “Someone else”.</Alert>
+            {mode === "recipients" ? (
+              recipients.length === 0 ? (
+                <Banner status="warning" title="No active recipients" description="Add some in Email settings, or choose “Someone else”." collapsible={false} />
+              ) : (
+                <VStack gap={1}>
+                  {recipients.map((r) => (
+                    <Text key={r.email} size="sm">{r.name ? <Text weight="semibold">{r.name} · </Text> : null}<Text color="secondary">{r.email}</Text></Text>
+                  ))}
+                </VStack>
+              )
             ) : (
-              <Stack gap={4}>
-                {recipients.map((r) => (
-                  <Text key={r.email} size="sm">{r.name ? <b>{r.name}</b> : null}{r.name ? " · " : ""}<Text span c="dimmed">{r.email}</Text></Text>
-                ))}
-              </Stack>
-            )
-          ) : (
-            <Textarea label="Send to" placeholder="name@example.com" autosize minRows={2} value={to} onChange={(e) => setTo(e.currentTarget.value)} data-autofocus
-              description="One or more email addresses, separated by commas. The report goes only to them." />
-          )}
-
-          <Group justify="flex-end" gap="xs">
-            <Button variant="default" onClick={() => setOpen(false)} disabled={pending}>Cancel</Button>
-            <Button leftSection={<IconSend size={16} />} loading={pending} onClick={send} disabled={mode === "recipients" && recipients.length === 0}>Send</Button>
-          </Group>
-        </Stack>
-      </Modal>
+              <TextArea label="Send to" placeholder="name@example.com" rows={2} value={to} onChange={setTo} hasAutoFocus
+                description="One or more email addresses, separated by commas. The report goes only to them." />
+            )}
+          </VStack>
+        </div>
+        <div className={s.footer}>
+          <HStack gap={2} justify="end">
+            <Button label="Cancel" variant="secondary" onClick={() => setOpen(false)} isDisabled={sending} />
+            <Button label="Send" icon={<Icon icon={Send} size="sm" />} isLoading={sending} onClick={send} isDisabled={mode === "recipients" && recipients.length === 0} />
+          </HStack>
+        </div>
+      </Dialog>
     </>
   );
 }

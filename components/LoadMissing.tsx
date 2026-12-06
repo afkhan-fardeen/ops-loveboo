@@ -1,8 +1,9 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Alert, Button, Group, Loader, Text } from "@mantine/core";
-import { IconAlertCircle } from "@tabler/icons-react";
+import { Banner } from "@astryxdesign/core/Banner";
+import { Button } from "@astryxdesign/core/Button";
+import { Spinner } from "@astryxdesign/core/Spinner";
 
 type Result = { ok: boolean; message: string };
 
@@ -21,15 +22,9 @@ export default function LoadMissing({ action }: { action: () => Promise<Result> 
   }, [attempt, action, router]);
 
   return error ? (
-    <Alert color="red" icon={<IconAlertCircle size={18} />} title="Couldn’t load yesterday’s report">
-      <Group justify="space-between" wrap="wrap" gap="xs">
-        <Text size="sm">{error}</Text>
-        <Button size="xs" variant="default" onClick={() => setAttempt((n) => n + 1)}>Try again</Button>
-      </Group>
-    </Alert>
+    <Banner status="error" title="Couldn’t load yesterday’s report" description={error} collapsible={false}
+      endContent={<Button label="Try again" variant="secondary" size="sm" onClick={() => setAttempt((n) => n + 1)} />} />
   ) : (
-    <Alert color="brand" variant="light" icon={<Loader size={16} />} role="status">
-      <Text size="sm" fw={500}>Loading yesterday’s report from Shopify…</Text>
-    </Alert>
+    <Banner status="info" title="Loading yesterday’s report from Shopify…" collapsible={false} icon={<Spinner size="sm" />} />
   );
 }
