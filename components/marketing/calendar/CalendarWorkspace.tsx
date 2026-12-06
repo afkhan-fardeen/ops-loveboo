@@ -126,8 +126,8 @@ export default function CalendarWorkspace({ campaigns, items, emails, owners, ca
         <Selector label="Owner" isLabelHidden size="sm" placeholder="All owners" options={owners.map((o) => ({ value: o.id, label: o.name || o.email }))} value={f.owner || null} onChange={set("owner")} hasClear hasSearch width={160} />
         <Selector label="Market" isLabelHidden size="sm" placeholder="All markets" options={markets.map((m) => ({ value: m, label: m }))} value={f.market || null} onChange={set("market")} hasClear hasSearch width={150} />
         {filtered && <Button label="Clear" size="sm" variant="ghost" onClick={() => setF(NONE)} />}
-        <HStack gap={3} align="end">
-          <Selector label="Colour by" size="sm" options={opt(COLOUR_BY)} value={colourBy} onChange={(v) => changeColour(v)} width={140} />
+        <HStack gap={3} align="center">
+          <HStack gap={1.5} align="center"><Text size="sm" color="secondary">Colour by</Text><Selector label="Colour deliverables by" isLabelHidden size="sm" options={opt(COLOUR_BY)} value={colourBy} onChange={(v) => changeColour(v)} width={130} /></HStack>
           {isFc && <Switch label="Deliverables" value={showItems} onChange={setShowItems} />}
         </HStack>
       </HStack>
