@@ -71,8 +71,8 @@ export function CampaignEditor({ campaign, owners, trigger, controlled, prefill 
   return (
     <>
       {trigger && <TriggerButton t={trigger} onClick={() => setOpen(true)} />}
-      <Drawer isOpen={open} onOpenChange={setOpen} label={campaign ? "Edit campaign" : "New campaign or event"} width={520} padding={0} purpose="form">
-        <DrawerHeader title={campaign ? "Edit campaign" : "New campaign or event"} onOpenChange={setOpen} />
+      <Drawer isOpen={open} onOpenChange={setOpen} label={campaign ? "Edit campaign" : "New campaign or event"} width={520} purpose="form">
+        <DrawerHeader hasDivider title={campaign ? "Edit campaign" : "New campaign or event"} onOpenChange={setOpen} />
         <div className={dlg.drawerBody}>
           {open && (
             <VStack gap={6}>
@@ -90,7 +90,7 @@ export function CampaignEditor({ campaign, owners, trigger, controlled, prefill 
                     {kind !== "key_date" && <FormDate name="ends_on" label="Ends" isRequired defaultValue={campaign?.ends_on ?? prefill?.ends_on ?? prefill?.starts_on} />}
                   </div>
                   <VStack gap={1.5}>
-                    <Text size="sm" weight="medium">Colour on the calendar</Text>
+                    <Text weight="semibold">Colour on the calendar</Text>
                     <div className={s.swatches}>
                       {COLOURS.map((c) => (
                         <button key={c} type="button" aria-label={`Colour ${c}`} aria-pressed={colour === c} onClick={() => setColour(c)}
@@ -141,8 +141,8 @@ export function ItemEditor({ item, campaigns, owners, defaultCampaignId, back = 
   return (
     <>
       {trigger && <TriggerButton t={trigger} onClick={() => setOpen(true)} />}
-      <Drawer isOpen={open} onOpenChange={setOpen} label={item ? "Edit deliverable" : "New deliverable"} width={520} padding={0} purpose="form">
-        <DrawerHeader title={item ? "Edit deliverable" : "New deliverable"} onOpenChange={setOpen} />
+      <Drawer isOpen={open} onOpenChange={setOpen} label={item ? "Edit deliverable" : "New deliverable"} width={520} purpose="form">
+        <DrawerHeader hasDivider title={item ? "Edit deliverable" : "New deliverable"} onOpenChange={setOpen} />
         <div className={dlg.drawerBody}>
           {open && (
             <VStack gap={6}>

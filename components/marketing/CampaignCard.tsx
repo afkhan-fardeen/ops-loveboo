@@ -30,7 +30,7 @@ export default function CampaignCard({ campaign: c, items, today }: { campaign: 
           {c.markets.slice(0, 4).map((m) => <Badge key={m} label={m} />)}
           {c.markets.length > 4 && <Badge label={`+${c.markets.length - 4}`} />}
         </HStack>
-        {c.offer && <Text size="sm" weight="medium">{c.offer}</Text>}
+        {c.offer && <Text weight="semibold">{c.offer}</Text>}
         {mine.length > 0
           ? <VStack gap={1}><Text size="xsm" color="secondary">{ready} of {mine.length} ready</Text><ProgressBar label="Deliverables ready" isLabelHidden value={(ready / mine.length) * 100} /></VStack>
           : <Text size="xsm" color="secondary">No deliverables yet</Text>}

@@ -18,7 +18,7 @@ export default function ProductsField({ initial }: { initial: Product[] }) {
   return (
     <VStack gap={2}>
       <input type="hidden" name="products" value={JSON.stringify(list)} />
-      <Text size="sm" weight="medium">Products to push<Text color="secondary"> · name, link to the product, and a note if useful</Text></Text>
+      <Text weight="semibold">Products to push<Text color="secondary"> · name, link to the product, and a note if useful</Text></Text>
       {list.map((p, i) => (
         <HStack key={i} gap={1.5} wrap="nowrap" align="start">
           <div className={s.rowGrow}>

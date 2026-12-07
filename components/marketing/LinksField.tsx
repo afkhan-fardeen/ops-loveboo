@@ -18,7 +18,7 @@ export default function LinksField({ initial, description }: { initial: Link[]; 
   return (
     <VStack gap={2}>
       <input type="hidden" name="links" value={JSON.stringify(list)} />
-      <Text size="sm" weight="medium">Links{description && <Text color="secondary"> · {description}</Text>}</Text>
+      <Text weight="semibold">Links{description && <Text color="secondary"> · {description}</Text>}</Text>
       {list.map((l, i) => (
         <HStack key={i} gap={1.5} wrap="nowrap" align="start">
           <div style={{ flex: "0 0 38%" }}><TextInput label="Label" isLabelHidden placeholder="Label, e.g. Banners folder" value={l.label} onChange={(v) => set(i, { label: v })} /></div>

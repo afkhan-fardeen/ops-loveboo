@@ -34,8 +34,8 @@ export function EmailEditor({ email, owners, prefillDate, trigger, controlled }:
   return (
     <>
       {trigger && <TriggerButton t={trigger} onClick={() => setOpen(true)} />}
-      <Drawer isOpen={open} onOpenChange={setOpen} label={title} width={520} padding={0} purpose="form">
-        <DrawerHeader title={title} onOpenChange={setOpen} />
+      <Drawer isOpen={open} onOpenChange={setOpen} label={title} width={520} purpose="form">
+        <DrawerHeader hasDivider title={title} onOpenChange={setOpen} />
         <div className={dlg.drawerBody}>
           {open && (
             <VStack gap={6}>

@@ -94,8 +94,8 @@ export default function TeamManager({ members, meId }: { members: Member[]; meId
       </RowList>
       <Text size="xsm" color="secondary">To disable someone, change their role, or give them Reports or Events access, use <Text weight="semibold">Users</Text> in the sidebar.</Text>
 
-      <Drawer isOpen={open} onOpenChange={(o) => !o && close()} label={created ? "Member added" : "Add a team member"} width={440} padding={0} purpose="form">
-        <DrawerHeader title={created ? "Member added" : "Add a team member"} onOpenChange={(o) => !o && close()} />
+      <Drawer isOpen={open} onOpenChange={(o) => !o && close()} label={created ? "Member added" : "Add a team member"} width={440} purpose="form">
+        <DrawerHeader hasDivider title={created ? "Member added" : "Add a team member"} onOpenChange={(o) => !o && close()} />
         <div className={dlg.drawerBody}>
           {created ? (
             <VStack gap={4}>

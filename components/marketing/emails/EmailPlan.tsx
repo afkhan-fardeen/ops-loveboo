@@ -132,7 +132,7 @@ export default function EmailPlan({ emails, owners, canEdit, today }: { emails: 
       ) : products.length === 0 ? (
         <EmptyState title="No products yet">Add products to an email when you edit it, and they show up here.</EmptyState>
       ) : (
-        <Card padding={0}>
+        <Card>
           <div className={s.scroll}>
             <DataTable rows={products} rowKey={(p) => p.key} cols={[
               { label: "Product", render: (p) => {
@@ -152,8 +152,8 @@ export default function EmailPlan({ emails, owners, canEdit, today }: { emails: 
         </Card>
       )}
 
-      <Drawer isOpen={!!view} onOpenChange={(o) => !o && setView(null)} label="Email" width={440} padding={0}>
-        <DrawerHeader title={view ? `Email · ${dateLabel(view.send_on, true)}` : ""} onOpenChange={(o) => !o && setView(null)} />
+      <Drawer isOpen={!!view} onOpenChange={(o) => !o && setView(null)} label="Email" width={440}>
+        <DrawerHeader hasDivider title={view ? `Email · ${dateLabel(view.send_on, true)}` : ""} onOpenChange={(o) => !o && setView(null)} />
         <div className={dlg.drawerBody}>
           {view && (
             <VStack gap={3}>

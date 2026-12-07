@@ -153,8 +153,8 @@ export default function CalendarWorkspace({ campaigns, items, emails, owners, ca
 
       <DetailDrawer sel={sel} onClose={() => setSel(null)} campaigns={campaigns} items={items} emails={emails} owners={owners} canEdit={canEdit} today={today} />
 
-      <Dialog isOpen={!!quick} onOpenChange={(o) => !o && setQuick(null)} width={380} padding={0}>
-        <DialogHeader title={quick ? dateLabel(quick, true) : ""} onOpenChange={(o) => !o && setQuick(null)} />
+      <Dialog isOpen={!!quick} onOpenChange={(o) => !o && setQuick(null)} width={380}>
+        <DialogHeader hasDivider title={quick ? dateLabel(quick, true) : ""} onOpenChange={(o) => !o && setQuick(null)} />
         <div className={dlg.body}>
           <VStack gap={2}>
             <Button label="New deliverable due this day" variant="secondary" width="100%" onClick={() => open("item", { due_on: quick! })} />

@@ -29,8 +29,8 @@ export default function DetailDrawer({ sel, onClose, campaigns, items, emails, o
   const pick = campaigns.map((c) => ({ id: c.id, name: c.name }));
   const title = sc ? "Campaign" : se ? "Email" : "Deliverable";
   return (
-    <Drawer isOpen={!!(sc || si || se)} onOpenChange={(o) => !o && onClose()} label={title} width={440} padding={0}>
-      <DrawerHeader title={title} onOpenChange={(o) => !o && onClose()} />
+    <Drawer isOpen={!!(sc || si || se)} onOpenChange={(o) => !o && onClose()} label={title} width={440}>
+      <DrawerHeader hasDivider title={title} onOpenChange={(o) => !o && onClose()} />
       <div className={dlg.drawerBody}>
         {se && (
           <VStack gap={3}>
@@ -56,7 +56,7 @@ export default function DetailDrawer({ sel, onClose, campaigns, items, emails, o
               {sc.markets.map((m) => <Badge key={m} label={m} />)}
             </HStack>
             <Text size="sm">Owner: {ownerName(owners, sc.owner_id)}</Text>
-            {sc.offer && <Text size="sm" weight="medium">{sc.offer}</Text>}
+            {sc.offer && <Text weight="semibold">{sc.offer}</Text>}
             {sc.brief && <Text size="sm" maxLines={8}><span className={s.pre}>{sc.brief}</span></Text>}
             <LinkChips links={sc.links} empty="No links." />
             <HStack gap={2}><Button href={`/marketing/campaigns/${sc.id}`} label="Open campaign" />{canEdit && <CampaignEditor campaign={sc} owners={owners} trigger={{ label: "Edit", icon: "pencil" }} />}</HStack>

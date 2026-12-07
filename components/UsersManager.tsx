@@ -36,7 +36,7 @@ function ModuleChecks({ modules, initial }: { modules: ModuleDef[]; initial: str
   const [selected, setSelected] = useState(initial);
   return (
     <VStack gap={2}>
-      <Text size="sm" weight="medium">Module access</Text>
+      <Text weight="semibold">Module access</Text>
       {selected.map((id) => <input key={id} type="hidden" name="modules" value={id} />)}
       {modules.map((m) => (
         <CheckboxInput key={m.id} label={m.name} value={selected.includes(m.id)}
@@ -111,15 +111,15 @@ export default function UsersManager({ users, meId, modules, createUser, updateU
         </RowList>
       )}
 
-      <Drawer isOpen={adding} onOpenChange={setAdding} label="Add a user" width={440} padding={0} purpose="form">
-        <DrawerHeader title="Add a user" onOpenChange={setAdding} />
+      <Drawer isOpen={adding} onOpenChange={setAdding} label="Add a user" width={440} purpose="form">
+        <DrawerHeader hasDivider title="Add a user" onOpenChange={setAdding} />
         <div className={s.drawerBody}>
           {adding && <AddForm modules={modules} action={run(createUser, () => setAdding(false))} />}
         </div>
       </Drawer>
 
-      <Drawer isOpen={!!editing} onOpenChange={(o) => !o && setEditing(null)} label="Edit user" width={440} padding={0} purpose="form">
-        <DrawerHeader title={editing?.name || editing?.email || ""} onOpenChange={(o) => !o && setEditing(null)} />
+      <Drawer isOpen={!!editing} onOpenChange={(o) => !o && setEditing(null)} label="Edit user" width={440} purpose="form">
+        <DrawerHeader hasDivider title={editing?.name || editing?.email || ""} onOpenChange={(o) => !o && setEditing(null)} />
         <div className={s.drawerBody}>
           {editing && (
             <VStack gap={6} key={editing.id}>

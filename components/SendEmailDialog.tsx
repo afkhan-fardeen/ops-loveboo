@@ -38,8 +38,8 @@ export default function SendEmailDialog({ date, label, recipients, action }: {
   return (
     <>
       <Button label="Send email now" icon={<Icon icon={Send} size="sm" />} onClick={() => setOpen(true)} />
-      <Dialog isOpen={open} onOpenChange={(o) => !sending && setOpen(o)} width={480} padding={0} purpose="form">
-        <DialogHeader title={`Send the report for ${label}`} onOpenChange={(o) => !sending && setOpen(o)} />
+      <Dialog isOpen={open} onOpenChange={(o) => !sending && setOpen(o)} width={480} purpose="form">
+        <DialogHeader hasDivider title={`Send the report for ${label}`} onOpenChange={(o) => !sending && setOpen(o)} />
         <div className={s.body}>
           <VStack gap={4}>
             <SegmentedControl label="Who to send to" value={mode} onChange={setMode} layout="fill">

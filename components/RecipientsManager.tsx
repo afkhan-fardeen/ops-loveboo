@@ -88,8 +88,8 @@ export default function RecipientsManager({ initial, candidates }: { initial: Re
         </RowList>
       )}
 
-      <Drawer isOpen={editing !== null} onOpenChange={(o) => !o && setEditing(null)} label={editing === "new" ? "Add recipient" : "Edit recipient"} width={420} padding={0} purpose="form">
-        <DrawerHeader title={editing === "new" ? "Add recipient" : "Edit recipient"} onOpenChange={(o) => !o && setEditing(null)} />
+      <Drawer isOpen={editing !== null} onOpenChange={(o) => !o && setEditing(null)} label={editing === "new" ? "Add recipient" : "Edit recipient"} width={420} purpose="form">
+        <DrawerHeader hasDivider title={editing === "new" ? "Add recipient" : "Edit recipient"} onOpenChange={(o) => !o && setEditing(null)} />
         <div className={s.drawerBody}>
           <VStack gap={4}>
             {editing === "new" && available.length > 0 && (
